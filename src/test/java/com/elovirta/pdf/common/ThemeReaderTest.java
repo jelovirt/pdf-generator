@@ -6,6 +6,7 @@ import org.dita.dost.log.DITAOTAntLogger;
 import org.dita.dost.util.XMLUtils;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.skyscreamer.jsonassert.JSONCompareMode;
@@ -15,6 +16,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.skyscreamer.jsonassert.JSONAssert.assertEquals;
 
 public class ThemeReaderTest {
@@ -122,4 +124,13 @@ public class ThemeReaderTest {
         return buf.toString();
     }
 
+    /**
+     * The test resources have a default theme, too, so other tests pass even if the plug-in has none.
+     */
+    @Test
+    public void defaultTheme_isInPlugin() {
+        final long count = getClass().getClassLoader().resources("com/elovirta/pdf/default.json").count();
+
+        assertEquals(2, count);
+    }
 }

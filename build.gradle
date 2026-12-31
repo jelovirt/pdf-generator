@@ -48,33 +48,29 @@ dependencies {
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.3.1'
 }
 
+def convertYamlToJson = tasks.register('convertYamlToJson') {
+    def yamlFile = file("src/main/resources/com/elovirta/pdf/default.yaml")
+    def outputDir = file("${buildDir}/generated/resources/theme")
+    inputs.file(yamlFile)
+    outputs.dir(outputDir)
+    doLast {
+        def jsonFile = new File(outputDir, "com/elovirta/pdf/default.json")
+        jsonFile.parentFile.mkdirs()
+        def data = new YamlSlurper().parse(yamlFile)
+        jsonFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(data))
+    }
+}
+
 sourceSets {
     main {
         resources {
             srcDirs = ["src/generator", "src/main/resources"]
+            srcDir convertYamlToJson
             include "**/*.xsl"
             include "**/*.json"
         }
     }
 }
-
-tasks.register('convertYamlToJson') {
-    doLast {
-        def yamlFile = file("src/main/resources/com/elovirta/pdf/default.yaml")
-        def jsonFile = file("${sourceSets.main.output.resourcesDir}/com/elovirta/pdf/default.json")
-
-        if (!jsonFile.parentFile.exists()) {
-            jsonFile.parentFile.mkdirs()
-        }
-
-        def yamlSlurper = new YamlSlurper()
-        def data = yamlSlurper.parse(yamlFile)
-
-        jsonFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(data))
-    }
-}
-
-processResources.dependsOn convertYamlToJson
 
 tasks.register('dist', Zip) {
     dependsOn tasks.jar
