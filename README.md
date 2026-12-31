@@ -63,21 +63,21 @@ The generated template extends `base.typ` of the Typst plug-in, and contains onl
 
 As in PDF2 output, the font of the `body` style doesn't apply to titles, captions, and the cover. They are sans-serif unless the theme sets their font.
 
-The generator works in two steps. `template.xsl` converts the theme to a syntax tree of Typst code: XML elements in the `com.elovirta.typst` namespace. `ast2typ.xsl` converts the tree to Typst code, and describes the elements. An element that isn't part of the syntax is a call of the Typst function with the same name. For example, this is `show figure.caption: set text(size: 9pt)`:
+The generator works in two steps. `template.xsl` converts the theme to a syntax tree of Typst code: XML elements in the `http://com.elovirta.pdf/typst` namespace. `ast2typ.xsl` converts the tree to Typst code, and describes the elements. An element that isn't part of the syntax is a call of the Typst function with the same name. For example, this is `show figure.caption: set text(size: 9pt)`:
 
 ```xml
-<typ:show>
-  <typ:selector>
-    <typ:caption/>
-  </typ:selector>
-  <typ:set>
-    <typ:text>
-      <typ:arg name="size">
-        <typ:length>9pt</typ:length>
-      </typ:arg>
-    </typ:text>
-  </typ:set>
-</typ:show>
+<t:show>
+  <t:selector>
+    <t:caption/>
+  </t:selector>
+  <t:set>
+    <t:text>
+      <t:arg name="size">
+        <t:length>9pt</t:length>
+      </t:arg>
+    </t:text>
+  </t:set>
+</t:show>
 ```
 
 Functions that are the same in all templates are in `functions.xsl`, as Typst code.

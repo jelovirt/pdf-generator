@@ -1,4 +1,4 @@
-<document xmlns="com.elovirta.typst">
+<document xmlns="http://com.elovirta.pdf/typst">
   <group>
     <comment>Values</comment>
     <import src="base.typ"/>
