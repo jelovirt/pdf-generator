@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.xml.transform.TransformerException;
@@ -52,36 +53,51 @@ public class TypstGeneratorTest {
         assertEquals(Files.readString(resource("exp/" + name + ".typ").toPath()), template());
     }
 
-    @Test
-    public void serializeSyntaxTree() throws URISyntaxException, IOException, SaxonApiException, TransformerException {
-        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), serialize("src/typst-ast.xml") + "\n");
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "typst-ast",
+            "typst-ast-operators"
+    })
+    public void serializeSyntaxTree(final String name)
+            throws URISyntaxException, IOException, SaxonApiException, TransformerException {
+        assertEquals(Files.readString(resource("exp/" + name + ".typ").toPath()),
+                transform("src/" + name + ".xml", "ast2typ.xsl", "typst", "text") + "\n");
     }
 
-    @Test
-    public void serializeSyntaxTree_unknownSyntax() {
-        final SaxonApiException e = assertThrows(SaxonApiException.class, () -> serialize("src/typst-ast-unknown.xml"));
-
-        assertEquals("XTDE0555", e.getErrorCode().getLocalName());
-    }
-
-    @Test
-    public void serializeSyntaxTree_argumentInDictionary() {
+    @ParameterizedTest
+    @CsvSource({
+            "typst-ast-unknown,XTDE0555",
+            "typst-ast-dictionary-arg,XTDE0555",
+            "typst-ast-operand-count,operand-count",
+            "typst-ast-three-operands,operand-count",
+            "typst-ast-unknown-operator,unknown-operator"
+    })
+    public void serializeSyntaxTree_invalid(final String name, final String errorCode) {
         final SaxonApiException e = assertThrows(SaxonApiException.class,
-                () -> serialize("src/typst-ast-dictionary-arg.xml"));
+                () -> transform("src/" + name + ".xml", "ast2typ.xsl", "typst", "text"));
 
-        assertEquals("XTDE0555", e.getErrorCode().getLocalName());
+        assertEquals(errorCode, e.getErrorCode().getLocalName());
     }
 
-    private String serialize(final String tree)
+    @Test
+    public void simplifySyntaxTree_operators()
+            throws URISyntaxException, IOException, SaxonApiException, TransformerException {
+        assertEquals(Files.readString(resource("exp/typst-ast-simplify.xml").toPath()),
+                transform("src/typst-ast-simplify.xml", "simplify.xsl", "simplify", "xml") + "\n");
+    }
+
+    private String transform(final String tree, final String stylesheet, final String mode, final String method)
             throws URISyntaxException, SaxonApiException, TransformerException {
         final XdmNode document = processor.newDocumentBuilder().build(new StreamSource(resource(tree)));
         final Xslt30Transformer transformer = processor.newXsltCompiler()
-                .compile(new ClasspathResolver().resolve("classpath:/com/elovirta/pdf/typst/ast2typ.xsl", null))
+                .compile(new ClasspathResolver().resolve("classpath:/com/elovirta/pdf/typst/" + stylesheet, null))
                 .load30();
-        transformer.setInitialMode(new QName("typst"));
+        transformer.setInitialMode(new QName(mode));
         final StringWriter result = new StringWriter();
         final Serializer serializer = processor.newSerializer(result);
-        serializer.setOutputProperty(Serializer.Property.METHOD, "text");
+        serializer.setOutputProperty(Serializer.Property.METHOD, method);
+        serializer.setOutputProperty(Serializer.Property.OMIT_XML_DECLARATION, "yes");
+        serializer.setOutputProperty(Serializer.Property.INDENT, "no");
         transformer.applyTemplates(document.children().iterator().next(), serializer);
         return result.toString();
     }

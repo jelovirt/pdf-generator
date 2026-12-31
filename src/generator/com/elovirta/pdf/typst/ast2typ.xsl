@@ -32,9 +32,14 @@
     - spread: Collection whose items are arguments of a call.
     - label: Label, such as <dita:note>.
 
-    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op). The children are the operands.
+    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op). The children are the operands. The
+    operators are in the t:operators variable, and parentheses are added where needed.
 
-    - add, subtract, eq, ne, gt, in, and: The operators +, -, ==, !=, >, in, and and.
+    - One operand: negate, plus, not.
+    - Two operands: add, subtract, multiply, divide, eq, ne, lt, le, gt, ge, in, not-in, and, or, assign, add-assign,
+      subtract-assign, multiply-assign, divide-assign.
+
+    For more operands, nest the operators. Typst starts from the left, so a + b + c is an add of (a + b) and c.
 
     Function calls. The name of the element is the name of the function, and the children are the arguments. With
     @method, it is a call of a method of the function, such as "with".
@@ -254,67 +259,85 @@
     </xsl:call-template>
   </xsl:template>
 
-  <!-- Expressions that need parentheses before a call. -->
-  <xsl:template match="t:method/*[1][self::op:* or self::t:function or self::t:context or self::t:if] |
-                       t:call/*[1][not(self::t:variable)]" mode="typst" priority="4">
-    <xsl:text>(</xsl:text>
-    <xsl:next-match/>
-    <xsl:text>)</xsl:text>
-  </xsl:template>
-
   <!-- Operators -->
 
-  <xsl:template match="op:add | op:subtract | op:eq | op:ne | op:gt | op:in | op:and" mode="typst">
-    <xsl:variable name="operator" as="xs:string">
-      <xsl:apply-templates select="." mode="operator"/>
-    </xsl:variable>
-    <xsl:for-each select="*">
-      <xsl:if test="position() ne 1"> {$operator} </xsl:if>
-      <xsl:apply-templates select="." mode="#current"/>
-    </xsl:for-each>
+  <!--
+    All operators of Typst, with their precedence and their number of operands. An operator with a higher precedence
+    applies first.
+  -->
+  <xsl:variable name="t:operators" as="map(xs:string, map(xs:string, item()))" select="map{
+    'negate':          map{ 'symbol': '-',      'precedence': 7, 'operands': 1 },
+    'plus':            map{ 'symbol': '+',      'precedence': 7, 'operands': 1 },
+    'multiply':        map{ 'symbol': '*',      'precedence': 6, 'operands': 2 },
+    'divide':          map{ 'symbol': '/',      'precedence': 6, 'operands': 2 },
+    'add':             map{ 'symbol': '+',      'precedence': 5, 'operands': 2 },
+    'subtract':        map{ 'symbol': '-',      'precedence': 5, 'operands': 2 },
+    'eq':              map{ 'symbol': '==',     'precedence': 4, 'operands': 2 },
+    'ne':              map{ 'symbol': '!=',     'precedence': 4, 'operands': 2 },
+    'lt':              map{ 'symbol': '&lt;',      'precedence': 4, 'operands': 2 },
+    'le':              map{ 'symbol': '&lt;=',     'precedence': 4, 'operands': 2 },
+    'gt':              map{ 'symbol': '>',      'precedence': 4, 'operands': 2 },
+    'ge':              map{ 'symbol': '>=',     'precedence': 4, 'operands': 2 },
+    'in':              map{ 'symbol': 'in',     'precedence': 4, 'operands': 2 },
+    'not-in':          map{ 'symbol': 'not in', 'precedence': 4, 'operands': 2 },
+    'not':             map{ 'symbol': 'not ',   'precedence': 3, 'operands': 1 },
+    'and':             map{ 'symbol': 'and',    'precedence': 3, 'operands': 2 },
+    'or':              map{ 'symbol': 'or',     'precedence': 2, 'operands': 2 },
+    'assign':          map{ 'symbol': '=',      'precedence': 1, 'operands': 2 },
+    'add-assign':      map{ 'symbol': '+=',     'precedence': 1, 'operands': 2 },
+    'subtract-assign': map{ 'symbol': '-=',     'precedence': 1, 'operands': 2 },
+    'multiply-assign': map{ 'symbol': '*=',     'precedence': 1, 'operands': 2 },
+    'divide-assign':   map{ 'symbol': '/=',     'precedence': 1, 'operands': 2 }
+  }"/>
+
+  <xsl:template match="op:*" mode="typst">
+    <xsl:variable name="operator" select="$t:operators(local-name())" as="map(xs:string, item())?"/>
+    <xsl:variable name="count" select="count(*)" as="xs:integer"/>
+    <xsl:choose>
+      <xsl:when test="empty($operator)">
+        <xsl:sequence select="error(xs:QName('t:unknown-operator'), 'Unknown operator ' || name())"/>
+      </xsl:when>
+      <xsl:when test="$count ne $operator ?operands">
+        <xsl:sequence select="error(xs:QName('t:operand-count'), name() || ' can''t have ' || $count || ' operands')"/>
+      </xsl:when>
+      <xsl:when test="$count eq 1">
+        <xsl:text>{$operator ?symbol}</xsl:text>
+        <xsl:apply-templates select="*" mode="#current"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="*[1]" mode="#current"/>
+        <xsl:text> {$operator ?symbol} </xsl:text>
+        <xsl:apply-templates select="*[2]" mode="#current"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="op:*/op:*[t:precedence(.) lt t:precedence(..)] |
-                       op:*/op:*[preceding-sibling::*][t:precedence(.) eq t:precedence(..)]"
-                mode="typst" priority="1">
+  <!--
+    Precedence of an expression, from 0 to 8. A length can be a sum, such as "1em + 2pt", and a number or a length can
+    be negative. A function, a context, or an if extends as far as possible, and other expressions are never split.
+  -->
+  <xsl:function name="t:precedence" as="xs:integer">
+    <xsl:param name="expression" as="element()"/>
+    <xsl:sequence select="
+      if ($expression/self::op:*) then ($t:operators(local-name($expression)) ?precedence, 8)[1]
+      else if ($expression/(self::t:function | self::t:context | self::t:if)) then 0
+      else if ($expression/self::t:length[matches(., '\s[+\-]\s')]) then $t:operators ?add ?precedence
+      else if ($expression/(self::t:length | self::t:literal)[starts-with(., '-')]) then $t:operators ?negate ?precedence
+      else 8"/>
+  </xsl:function>
+
+  <!-- Parentheses for expressions that would otherwise be split. -->
+  <xsl:template match="op:*/*[t:precedence(.) lt t:precedence(..)] |
+                       op:*/*[t:precedence(.) eq t:precedence(..)][preceding-sibling::* or count(../*) eq 1] |
+                       t:method/*[1][t:precedence(.) lt 8] |
+                       t:call/*[1][not(self::t:variable)] |
+                       t:content/*[self::op:* or self::t:function or self::t:length or self::t:literal]
+                                  [t:precedence(.) lt 8]"
+                mode="typst" priority="2">
     <xsl:text>(</xsl:text>
     <xsl:next-match/>
     <xsl:text>)</xsl:text>
   </xsl:template>
-
-  <xsl:mode name="operator" on-no-match="fail"/>
-
-  <xsl:template match="op:add" mode="operator" as="xs:string">
-    <xsl:sequence select="'+'"/>
-  </xsl:template>
-
-  <xsl:template match="op:subtract" mode="operator" as="xs:string">
-    <xsl:sequence select="'-'"/>
-  </xsl:template>
-
-  <xsl:template match="op:eq" mode="operator" as="xs:string">
-    <xsl:sequence select="'=='"/>
-  </xsl:template>
-
-  <xsl:template match="op:ne" mode="operator" as="xs:string">
-    <xsl:sequence select="'!='"/>
-  </xsl:template>
-
-  <xsl:template match="op:gt" mode="operator" as="xs:string">
-    <xsl:sequence select="'>'"/>
-  </xsl:template>
-
-  <xsl:template match="op:in | op:and" mode="operator" as="xs:string">
-    <xsl:sequence select="local-name()"/>
-  </xsl:template>
-
-  <!-- Precedence of an operator in Typst. An operator with a higher number applies first. -->
-  <xsl:function name="t:precedence" as="xs:integer">
-    <xsl:param name="operator" as="element()"/>
-    <xsl:sequence select="if ($operator/(self::op:add | self::op:subtract)) then 5
-                          else if ($operator/self::op:and) then 3
-                          else 4"/>
-  </xsl:function>
 
   <!-- Calls -->
 

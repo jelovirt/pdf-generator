@@ -39,7 +39,8 @@
     <xsl:sequence select="$copy[not(t:code-block[count(*) eq 1]/t:variable/@name = t:params/t:param/@name)]"/>
   </xsl:template>
 
-  <xsl:template match="op:add[count(*) eq 1]" mode="simplify">
+  <!-- With these operators, the result for a single value is the value. With others, such as subtract, it isn't. -->
+  <xsl:template match="(op:add | op:multiply | op:and | op:or)[count(*) eq 1]" mode="simplify">
     <xsl:apply-templates select="*" mode="#current"/>
   </xsl:template>
 

@@ -1,0 +1,5 @@
+<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
+  <t:group>
+    <op:modulo><t:variable name="a"/><t:variable name="b"/></op:modulo>
+  </t:group>
+</t:document>
