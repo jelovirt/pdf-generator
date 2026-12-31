@@ -1,9 +1,8 @@
 package com.elovirta.pdf.typst;
 
+import com.elovirta.pdf.common.ClasspathResolver;
 import com.elovirta.pdf.common.ThemeReader;
-import net.sf.saxon.s9api.Processor;
-import net.sf.saxon.s9api.SaxonApiException;
-import net.sf.saxon.s9api.XdmItem;
+import net.sf.saxon.s9api.*;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.dita.dost.log.DITAOTAntLogger;
@@ -15,6 +14,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.stream.StreamSource;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
@@ -43,11 +44,24 @@ public class TypstGeneratorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"empty", "typst", "typst-indent", "typst-title-font"})
+    @ValueSource(strings = {"empty", "typst", "typst-indent", "typst-title-font", "typst-chapter-toc"})
     public void generate(final String name) throws URISyntaxException, IOException {
         generator.generate(reader.read(resource("src/" + name + ".yaml")), tempDir.toFile());
 
         assertEquals(Files.readString(resource("exp/" + name + ".typ").toPath()), template());
+    }
+
+    @Test
+    public void serializeSyntaxTree() throws URISyntaxException, IOException, SaxonApiException, TransformerException {
+        final XdmNode tree = processor.newDocumentBuilder().build(new StreamSource(resource("src/typst-ast.xml")));
+        final Xslt30Transformer transformer = processor.newXsltCompiler()
+                .compile(new ClasspathResolver().resolve("classpath:/com/elovirta/pdf/typst/ast2typ.xsl", null))
+                .load30();
+        transformer.setInitialMode(new QName("typst"));
+
+        final XdmValue act = transformer.applyTemplates(tree.children().iterator().next());
+
+        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), act.itemAt(0).getStringValue() + "\n");
     }
 
     @Test

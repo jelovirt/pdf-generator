@@ -1,0 +1,45 @@
+# Theme that uses the options that typst.yaml doesn't, and has tables of contents in chapters without styles for them
+brand:
+  red: 'rgb(200, 10, 10)'
+  sans: Verdana, Arial
+  "quote": it's "x" \ y
+page: {size: A5, orientation: landscape, mirror-margins: true, top: 1cm, bottom: 2cm, inside: 3cm, outside: 1.5cm}
+body-column-count: 2
+column-gap: 5mm
+header:
+  odd: {content: '{part-title} \ "{folio}"', background-color: silver, padding: 3pt, border-top: solid 1pt red, start-indent: 5mm, end-indent: 4mm}
+  even: {content: '{nosuch}', padding-top: 4pt, display-align: center, text-align: outside}
+footer:
+  odd: {content: '{page-number}', font-weight: 700, text-decoration: underline}
+  even: {content: '{page-count}', font-style: normal, text-transform: lowercase}
+part-layout: MINITOC
+chapter-layout: MINITOC
+appendix-layout: MINITOC
+style:
+  body: {font-size: 9pt, text-align: center, text-indent: 1em, space-before: 3pt, letter-spacing: 1pt, color: $brand-red, hyphenate: true}
+  h1: {title-numbering: true, text-align: center, font-variant: small-caps, text-decoration: underline, font-family: $brand-sans}
+  h4: {start-indent: 1cm, border: solid 2pt blue}
+  part: {title-numbering: false, toc: {maximum-level: 1, 1: {font-style: italic}}}
+  chapter: {title-numbering: false, toc: {maximum-level: 2}}
+  appendix: {title-numbering: false, toc: false}
+  section: {title: {color: green, font-size: 120%}}
+  link: {color: blue, text-transform: uppercase, external: {color: red, text-decoration: underline}, link-url: true}
+  li: {space-before: 2pt, label: {color: red, text-decoration: underline}}
+  ul: {ul-1: '#', ul-3: '-'}
+  ol: {ol-1: I, ol-before-1: '(', ol-after-1: 'a) '}
+  dl: {start-indent: 10pt, text-align: justify}
+  parml: {end-indent: 1em}
+  fn: {font-size: 7pt}
+  note: {border-left: solid 3pt red, label: {text-decoration: underline}, warning: {border: dashed 1pt red, background-color: transparent}, tip: {label: {color: green}}}
+  b: {color: red}
+  i: {font-weight: bold}
+  sup: {color: blue}
+  tt: {font-family: Menlo, font-size: 10pt}
+  fig: {background-color: beige, caption-number: none, space-after: 1cm, caption: {text-align: right, line-height: 1.5}}
+  table: {line-height: 110%, border-bottom: solid 1pt black, caption-number: chapter, caption-position: before, entry: {padding: 2pt, color: navy}, header: {font-weight: normal}}
+  codeblock: {font-family: Menlo, line-number: {color: red}}
+  pre: {font-family: Monaco}
+  screen: {extends: codeblock}
+  cover: {background-color: ivory, background-image: image/logo.svg, background-size: 5cm 6cm, background-position-horizontal: right, background-position-vertical: center, font-family: Georgia, text-align: left}
+  cover-title: {line-height: 1.5, font-size: 30pt, text-transform: uppercase}
+  cover-titlealt: {space-before: 1cm, text-decoration: underline}

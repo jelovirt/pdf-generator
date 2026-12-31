@@ -1,10 +1,10 @@
 <xsl:stylesheet version="3.0"
                 xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-                xmlns:t="http://com.elovirta.pdf/typst"
-                exclude-result-prefixes="t">
+                xmlns:typ="com.elovirta.typst"
+                exclude-result-prefixes="typ">
 
   <!-- CSS color names. Typst has some of the names, but with other colors. -->
-  <xsl:variable name="t:color-names" as="map(*)" select="map{
+  <xsl:variable name="typ:color-names" as="map(*)" select="map{
     'aliceblue': '#f0f8ff', 'antiquewhite': '#faebd7', 'aqua': '#00ffff', 'aquamarine': '#7fffd4', 'azure': '#f0ffff',
     'beige': '#f5f5dc', 'bisque': '#ffe4c4', 'blanchedalmond': '#ffebcd', 'blue': '#0000ff', 'blueviolet': '#8a2be2',
     'brown': '#a52a2a', 'burlywood': '#deb887', 'cadetblue': '#5f9ea0', 'chartreuse': '#7fff00',
