@@ -1,0 +1,148 @@
+# Theme that uses the options that the Typst generator supports
+brand:
+  color: '#1d365d'
+  font: Helvetica, Arial, sans-serif
+page:
+  size: Letter
+  orientation: landscape
+  mirror-margins: true
+  top: 1in
+  bottom: 1in
+  inside: 30mm
+  outside: 20mm
+force-page-count: even
+index-column-count: 3
+chapter-layout: MINITOC
+header:
+  padding-before: 24px
+  odd:
+    border-bottom: solid 1pt $brand-color
+    content: '{title} — {chapter-number}'
+    text-align: right
+  even:
+    content: '{year} "{folio-with-total}"'
+    text-align: left
+footer:
+  odd:
+    content: '{folio}'
+  even:
+    content: '{folio}'
+style:
+  body:
+    font-family: serif
+    font-size: 10pt
+    line-height: 14pt
+    space-after: 6pt
+    text-align: left
+    color: '#333'
+  h1:
+    font-size: 200%
+    font-family: $brand-font
+    color: $brand-color
+    title-numbering: true
+    border-bottom: dashed 1pt $brand-color
+    padding-bottom: 4pt
+    text-transform: uppercase
+  h2:
+    font-size: 1.5em
+    title-numbering: false
+    background-color: lightgray
+    padding: 2pt
+  chapter:
+    title-numbering: true
+    toc:
+      1:
+        color: $brand-color
+        start-indent: 2 * 1em
+  part:
+    title-numbering: false
+  toc:
+    maximum-level: 2
+    chapter:
+      font-weight: bold
+      space-before: 6pt
+    1:
+      start-indent: (3 + 1) * 5pt
+  shortdesc:
+    font-style: italic
+    start-indent: 24pt
+    border-left: solid 2pt $brand-color
+    padding-left: 6pt
+  note:
+    border: solid 1pt gray
+    padding: 6pt
+    start-indent: 12pt
+    background-color: '#eee'
+    label:
+      color: $brand-color
+      text-transform: uppercase
+    tip:
+      background-color: honeydew
+    danger:
+      border: solid 2pt red
+      label:
+        color: red
+  ul:
+    ul-1: '*'
+    ul-2: '–'
+  ol:
+    ol-1: A
+    ol-after-1: ')'
+    ol-2: '1'
+    ol-before-2: '('
+    ol-after-2: ') '
+  lq:
+    font-style: italic
+    start-indent: 30pt
+    end-indent: 30pt
+  codeblock:
+    font-family: Courier New
+    font-size: 90%
+    line-height: 120%
+    background-color: white
+    border: dotted 1pt black
+    keep-together.within-page: always
+  codeph:
+    font-family: Courier New
+    font-size: 80%
+  filepath:
+    font-family: Menlo
+    background-color: '#ff0'
+  uicontrol:
+    font-weight: normal
+    text-decoration: underline
+  menucascade:
+    separator-content: ' → '
+  fig:
+    text-align: left
+    border: solid 0.5pt silver
+    padding: 5pt
+    caption-position: before
+    caption-number: chapter
+    caption:
+      font-weight: bold
+  table:
+    font-size: 9pt
+    border: solid 1pt black
+    caption-number: none
+    caption-position: after
+    header:
+      background-color: $brand-color
+      color: white
+  link:
+    color: teal
+    text-decoration: underline
+    link-page-number: false
+    link-url: true
+  cover:
+    background-image: image/logo.svg
+    background-size: 10cm auto
+    background-position-horizontal: center
+    background-position-vertical: bottom
+  cover-title:
+    content: 'Guide: {title}'
+    space-before: 5cm
+    space-after: 1cm
+  cover-titlealt:
+    font-size: 20pt
+    color: gray

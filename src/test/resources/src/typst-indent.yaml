@@ -1,0 +1,41 @@
+# Body text with an indentation, titles at the margin, and all numbers in the table of contents
+page:
+  inside: 20mm
+  outside: 20mm
+header:
+  start-indent: 10mm
+  end-indent: 10mm
+  odd:
+    content: '{chapter-title}'
+style:
+  body:
+    start-indent: 50pt
+    line-height: 1.3
+  h1:
+    title-numbering: true
+    space-before: 0pt
+  h2:
+    title-numbering: true
+  h3:
+    title-numbering: true
+  h4:
+    title-numbering: true
+    start-indent: 60pt
+  h5:
+    title-numbering: true
+  h6:
+    title-numbering: true
+  toc:
+    1:
+      start-indent: 112pt
+  note:
+    start-indent: 6pt + from-parent(start-indent)
+    padding: 6pt
+  codeblock:
+    extends: pre
+  pre:
+    font-size: 8pt
+    start-indent: 50pt
+  li:
+    label:
+      color: '#6c757d'

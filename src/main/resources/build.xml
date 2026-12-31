@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project>
+<project xmlns:if="ant:if" xmlns:unless="ant:unless">
 
   <target name="com.elovirta.pdf.generate" if="theme">
     <taskdef classname="com.elovirta.pdf.ant.StylesheetGeneratorTask"
@@ -8,14 +8,31 @@
     <tempfile property="com.elovirta.pdf.temp.dir"
               prefix="com.elovirta.pdf-"
               destDir="${dita.temp.dir}"/>
-    <generate-stylesheet template="${theme}"
-                         todir="${com.elovirta.pdf.temp.dir}"
-                         taskname="theme"/>
-    <property name="temp.transformation.file"
-              location="${com.elovirta.pdf.temp.dir}/xsl/fo/topic2fo_shell.xsl"/>
-    <property name="customization.dir"
-              location="${com.elovirta.pdf.temp.dir}/cfg"/>
-    <property name="pdf2.i18n.skip" value="true"/>
+    <local name="com.elovirta.pdf.typst"/>
+    <condition property="com.elovirta.pdf.typst">
+      <equals arg1="${transtype}" arg2="typst"/>
+    </condition>
+    <sequential if:set="com.elovirta.pdf.typst">
+      <generate-stylesheet template="${theme}"
+                           todir="${com.elovirta.pdf.temp.dir}"
+                           formatter="typst"
+                           taskname="theme"/>
+      <!-- Properties of the com.elovirta.typst plug-in -->
+      <property name="typst.template"
+                location="${com.elovirta.pdf.temp.dir}/template.typ"/>
+      <property name="typst.template.resources.dir"
+                location="${com.elovirta.pdf.temp.dir}"/>
+    </sequential>
+    <sequential unless:set="com.elovirta.pdf.typst">
+      <generate-stylesheet template="${theme}"
+                           todir="${com.elovirta.pdf.temp.dir}"
+                           taskname="theme"/>
+      <property name="temp.transformation.file"
+                location="${com.elovirta.pdf.temp.dir}/xsl/fo/topic2fo_shell.xsl"/>
+      <property name="customization.dir"
+                location="${com.elovirta.pdf.temp.dir}/cfg"/>
+      <property name="pdf2.i18n.skip" value="true"/>
+    </sequential>
   </target>
 
 </project>

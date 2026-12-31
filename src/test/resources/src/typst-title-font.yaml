@@ -1,0 +1,6 @@
+# Titles don't use the font of the body text, and the theme has no cover styles
+style:
+  body:
+    font-family: Times New Roman
+  h2:
+    font-family: Courier New

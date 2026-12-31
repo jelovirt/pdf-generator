@@ -3,6 +3,7 @@ package com.elovirta.pdf.ant;
 import com.elovirta.pdf.common.Generator;
 import com.elovirta.pdf.common.ThemeReader;
 import com.elovirta.pdf.pdf2.Pdf2Generator;
+import com.elovirta.pdf.typst.TypstGenerator;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.XdmItem;
 import org.apache.tools.ant.BuildException;
@@ -19,9 +20,11 @@ import static org.dita.dost.util.Constants.ANT_REFERENCE_XML_UTILS;
 
 public class StylesheetGeneratorTask extends Task {
     private static final String DEFAULT_FORMATTER = "fop";
+    private static final String TYPST_FORMATTER = "typst";
 
     private File template;
     private File dstDir;
+    private String formatter;
     private Processor processor;
     private DITAOTAntLogger logger;
 
@@ -51,8 +54,15 @@ public class StylesheetGeneratorTask extends Task {
     }
 
     private Generator createGenerator() {
-        final String formatter = getProject().getProperty("pdf.formatter");
-        return new Pdf2Generator(processor, logger, formatter != null ? formatter : DEFAULT_FORMATTER);
+        if (formatter == null) {
+            formatter = getProject().getProperty("pdf.formatter");
+        }
+        if (formatter == null) {
+            formatter = DEFAULT_FORMATTER;
+        }
+        return formatter.equals(TYPST_FORMATTER)
+                ? new TypstGenerator(processor, logger)
+                : new Pdf2Generator(processor, logger, formatter);
     }
 
     public void setTemplate(final String template) {
@@ -61,5 +71,13 @@ public class StylesheetGeneratorTask extends Task {
 
     public void setTodir(final File dstDir) {
         this.dstDir = dstDir;
+    }
+
+    /**
+     * Set the formatter that selects what to generate: <code>typst</code> for a Typst template, or an XSL-FO formatter
+     * for a PDF2 customization. The default is the <code>pdf.formatter</code> property.
+     */
+    public void setFormatter(final String formatter) {
+        this.formatter = formatter;
     }
 }
