@@ -1,0 +1,12 @@
+<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
+  <t:group>
+    <op:add><t:variable name="a"/></op:add>
+    <op:multiply><t:variable name="a"/></op:multiply>
+    <op:and><t:variable name="a"/></op:and>
+    <op:or><t:variable name="a"/></op:or>
+    <op:negate><t:variable name="a"/></op:negate>
+    <op:not><t:variable name="a"/></op:not>
+    <op:subtract><t:variable name="a"/></op:subtract>
+    <op:subtract><op:add><t:variable name="a"/></op:add><t:variable name="b"/></op:subtract>
+  </t:group>
+</t:document>
