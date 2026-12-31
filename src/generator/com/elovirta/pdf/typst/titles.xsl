@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -186,57 +188,57 @@
     <xsl:if test="$has-title-font">
       <t:show>
         <t:selector>
-          <t:heading/>
+          <t:variable name="heading"/>
         </t:selector>
         <t:set>
-          <t:text>
+          <std:text>
             <t:arg name="font">
               <t:variable name="title-font"/>
             </t:arg>
-          </t:text>
+          </std:text>
         </t:set>
       </t:show>
       <t:show>
         <t:selector>
-          <t:caption/>
+          <t:variable name="figure.caption"/>
         </t:selector>
         <t:set>
-          <t:text>
+          <std:text>
             <t:arg name="font">
               <t:variable name="title-font"/>
             </t:arg>
-          </t:text>
+          </std:text>
         </t:set>
       </t:show>
     </xsl:if>
     <xsl:if test="$numbered-levels = true()">
       <t:set>
-        <t:heading>
+        <std:heading>
           <t:arg name="numbering">
             <t:variable name="{if ($has-mixed-numbering) then 'title-number' else 'topic-number'}"/>
           </t:arg>
-        </t:heading>
+        </std:heading>
       </t:set>
     </xsl:if>
     <xsl:if test="$has-title-styles">
       <t:show>
         <t:selector>
-          <t:heading method="where">
+          <std:heading method="where">
             <t:arg name="outlined">
               <t:literal>true</t:literal>
             </t:arg>
-          </t:heading>
+          </std:heading>
         </t:selector>
         <t:function>
           <t:params>
             <t:param name="it"/>
           </t:params>
-          <t:styled-title>
-            <t:heading-style>
+          <tpl:styled-title>
+            <tpl:heading-style>
               <t:variable name="it"/>
-            </t:heading-style>
+            </tpl:heading-style>
             <t:variable name="it"/>
-          </t:styled-title>
+          </tpl:styled-title>
         </t:function>
       </t:show>
     </xsl:if>

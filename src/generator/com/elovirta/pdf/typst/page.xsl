@@ -3,6 +3,9 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -91,14 +94,14 @@
               <t:length>{t:format-length($margins ?bottom)}</t:length>
             </t:arg>
             <t:arg name="left">
-              <t:add>
+              <op:add>
                 <xsl:if test="not($with-indent and t:is-zero($margins ?inside))">
                   <t:length>{t:format-length($margins ?inside)}</t:length>
                 </xsl:if>
                 <xsl:if test="$with-indent">
                   <t:variable name="body-indent"/>
                 </xsl:if>
-              </t:add>
+              </op:add>
             </t:arg>
             <t:arg name="right">
               <t:length>{t:format-length($margins ?outside)}</t:length>
@@ -126,8 +129,8 @@
         <t:variable name="{if ($area eq 'header') then 'end' else 'center'}"/>
       </xsl:on-empty>
     </xsl:variable>
-    <xsl:variable name="aligned-text" as="element(t:align)">
-      <t:align>
+    <xsl:variable name="aligned-text" as="element(std:align)">
+      <std:align>
         <xsl:sequence select="$horizontal"/>
         <xsl:apply-templates select="$style" mode="styled">
           <xsl:with-param name="expression" as="element()">
@@ -144,7 +147,7 @@
             </xsl:choose>
           </xsl:with-param>
         </xsl:apply-templates>
-      </t:align>
+      </std:align>
     </xsl:variable>
     <xsl:variable name="box" as="element(t:arg)*">
       <xsl:apply-templates select="t:with-descender($style)" mode="box"/>
@@ -157,15 +160,15 @@
                       select="t:add($margins(if ($is-mirrored) then 'outside' else 'inside'), $body-indent)"/>
         <xsl:variable name="right-margin" as="map(*)"
                       select="$margins(if ($is-mirrored) then 'inside' else 'outside')"/>
-        <t:margin-block>
-          <t:add>
+        <tpl:margin-block>
+          <op:add>
             <t:variable name="{
               (map{ 'before': 'top', 'center': 'horizon', 'after': 'bottom' }(string($style/@display-align)),
                if (empty($style/(@padding-before | @padding-after | @padding))) then 'horizon'
                else if ($area eq 'header') then 'top'
                else 'bottom')[1]}"/>
             <xsl:sequence select="$horizontal"/>
-          </t:add>
+          </op:add>
           <xsl:for-each select="t:length-value($style/@start-indent)">
             <t:arg name="left">
               <t:length>{t:format-length(t:subtract(., $left-margin))}</t:length>
@@ -178,12 +181,12 @@
           </xsl:for-each>
           <xsl:choose>
             <xsl:when test="$has-box">
-              <t:block>
+              <std:block>
                 <t:arg name="width">
                   <t:length>100%</t:length>
                 </t:arg>
                 <xsl:sequence select="$box, $aligned-text"/>
-              </t:block>
+              </std:block>
             </xsl:when>
             <xsl:otherwise>
               <xsl:for-each select="t:padding($style, 'before')[not(t:is-zero(.))]">
@@ -199,7 +202,7 @@
               <xsl:sequence select="$aligned-text/*[2]"/>
             </xsl:otherwise>
           </xsl:choose>
-        </t:margin-block>
+        </tpl:margin-block>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="$aligned-text"/>
@@ -225,7 +228,7 @@
           </xsl:call-template>
         </xsl:if>
       </xsl:variable>
-      <xsl:if test="($odd, $even)/self::t:margin-block">
+      <xsl:if test="($odd, $even)/self::tpl:margin-block">
         <t:arg name="{if ($area eq 'header') then 'header-ascent' else 'footer-descent'}">
           <t:length>0pt</t:length>
         </t:arg>
@@ -235,7 +238,7 @@
           <t:code-block>
             <xsl:if test="($odd, $even)//t:variable[starts-with(@name, 'fields.')]">
               <t:let name="fields">
-                <t:running-fields/>
+                <tpl:running-fields/>
               </t:let>
             </xsl:if>
             <xsl:choose>
@@ -264,7 +267,7 @@
       <xsl:message>Mirrored page margins are not supported when the body text has a start-indent</xsl:message>
     </xsl:if>
     <t:set>
-      <t:page break="true">
+      <std:page break="true">
         <xsl:call-template name="page-size"/>
         <xsl:if test="$has-margins">
           <xsl:call-template name="page-margin">
@@ -282,14 +285,14 @@
         <xsl:call-template name="running-area">
           <xsl:with-param name="area" select="'footer'"/>
         </xsl:call-template>
-      </t:page>
+      </std:page>
     </t:set>
     <t:set>
-      <t:columns>
+      <std:columns>
         <t:arg name="gutter">
           <xsl:apply-templates select="$theme ?column-gap" mode="length"/>
         </t:arg>
-      </t:columns>
+      </std:columns>
     </t:set>
   </xsl:template>
 
@@ -300,12 +303,12 @@
     <xsl:variable name="spaces" as="attribute()*"
                   select="($body/@space-after, $body/@space-before)[exists(t:length-value(.))]"/>
     <t:set>
-      <t:text>
+      <std:text>
         <xsl:apply-templates select="$body" mode="text"/>
-      </t:text>
+      </std:text>
     </t:set>
     <t:set>
-      <t:par>
+      <std:par>
         <xsl:if test="exists(t:leading($body))">
           <t:arg name="leading">
             <t:variable name="leading"/>
@@ -331,12 +334,12 @@
             </t:dictionary>
           </t:arg>
         </xsl:for-each>
-      </t:par>
+      </std:par>
     </t:set>
     <t:set>
-      <t:align>
+      <std:align>
         <xsl:apply-templates select="$body/@text-align[. = ('center', 'end', 'right', 'outside')]" mode="alignment"/>
-      </t:align>
+      </std:align>
     </t:set>
   </xsl:template>
 

@@ -1,7 +1,8 @@
 <xsl:stylesheet version="3.0"
                 xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:t="http://com.elovirta.pdf/typst"
-                exclude-result-prefixes="t">
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
+                exclude-result-prefixes="t op">
 
   <!--
     Simplifies a syntax tree. The templates that build the tree don't check if the theme sets a value, so the tree can
@@ -10,7 +11,7 @@
 
   <xsl:mode name="simplify" on-no-match="shallow-copy"/>
 
-  <xsl:template match="t:arg | t:set | t:set/* | t:*[@method = 'with']" mode="simplify">
+  <xsl:template match="t:arg | t:set | t:set/* | *[@method = 'with']" mode="simplify">
     <xsl:where-populated>
       <xsl:next-match/>
     </xsl:where-populated>
@@ -38,7 +39,7 @@
     <xsl:sequence select="$copy[not(t:code-block[count(*) eq 1]/t:variable/@name = t:params/t:param/@name)]"/>
   </xsl:template>
 
-  <xsl:template match="t:add[count(*) eq 1]" mode="simplify">
+  <xsl:template match="op:add[count(*) eq 1]" mode="simplify">
     <xsl:apply-templates select="*" mode="#current"/>
   </xsl:template>
 

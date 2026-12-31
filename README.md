@@ -65,23 +65,32 @@ As in PDF2 output, the font of the `body` style doesn't apply to titles, caption
 
 The generator works in three steps:
 
-1. `template.xsl`, and the stylesheets that it includes, convert the theme to a syntax tree of Typst code: XML elements in the `http://com.elovirta.pdf/typst` namespace. The templates write these elements directly, and don't need to check that the theme sets each value.
+1. `template.xsl`, and the stylesheets that it includes, convert the theme to a syntax tree of Typst code: XML elements for syntax, operators, and function calls. The templates write these elements directly, and don't need to check that the theme sets each value.
 2. `simplify.xsl` removes arguments without a value, and rules without arguments.
 3. `ast2typ.xsl` converts the tree to Typst code, and describes the elements.
 
-An element that isn't part of the syntax is a call of the Typst function with the same name. For example, this is `show figure.caption: set text(size: 9pt)`:
+The elements of the tree are in four namespaces:
+
+| Prefix | Namespace | Elements |
+|---|---|---|
+| `t` | `http://com.elovirta.pdf/typst` | Syntax and values, such as `t:let`, `t:show`, and `t:length` |
+| `op` | `http://com.elovirta.pdf/typst/operator` | Operators: `op:add` |
+| `std` | `http://com.elovirta.pdf/typst/std` | Calls of functions in the Typst standard library, such as `std:text` |
+| `tpl` | `http://com.elovirta.pdf/typst/template` | Calls of functions that `base.typ` or the generated template defines, such as `tpl:note` |
+
+A function name without a call is `t:variable`. For example, this is `show figure.caption: set text(size: 9pt)`:
 
 ```xml
 <t:show>
   <t:selector>
-    <t:caption/>
+    <t:variable name="figure.caption"/>
   </t:selector>
   <t:set>
-    <t:text>
+    <std:text>
       <t:arg name="size">
         <t:length>9pt</t:length>
       </t:arg>
-    </t:text>
+    </std:text>
   </t:set>
 </t:show>
 ```

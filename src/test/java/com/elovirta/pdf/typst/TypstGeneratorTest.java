@@ -54,19 +54,28 @@ public class TypstGeneratorTest {
 
     @Test
     public void serializeSyntaxTree() throws URISyntaxException, IOException, SaxonApiException, TransformerException {
-        final XdmNode tree = processor.newDocumentBuilder().build(new StreamSource(resource("src/typst-ast.xml")));
+        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), serialize("src/typst-ast.xml") + "\n");
+    }
+
+    @Test
+    public void serializeSyntaxTree_unknownSyntax() {
+        final SaxonApiException e = assertThrows(SaxonApiException.class, () -> serialize("src/typst-ast-unknown.xml"));
+
+        assertEquals("XTDE0555", e.getErrorCode().getLocalName());
+    }
+
+    private String serialize(final String tree)
+            throws URISyntaxException, SaxonApiException, TransformerException {
+        final XdmNode document = processor.newDocumentBuilder().build(new StreamSource(resource(tree)));
         final Xslt30Transformer transformer = processor.newXsltCompiler()
                 .compile(new ClasspathResolver().resolve("classpath:/com/elovirta/pdf/typst/ast2typ.xsl", null))
                 .load30();
         transformer.setInitialMode(new QName("typst"));
-
-        final StringWriter act = new StringWriter();
-        final Serializer serializer = processor.newSerializer(act);
+        final StringWriter result = new StringWriter();
+        final Serializer serializer = processor.newSerializer(result);
         serializer.setOutputProperty(Serializer.Property.METHOD, "text");
-
-        transformer.applyTemplates(tree.children().iterator().next(), serializer);
-
-        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), act + "\n");
+        transformer.applyTemplates(document.children().iterator().next(), serializer);
+        return result.toString();
     }
 
     @Test

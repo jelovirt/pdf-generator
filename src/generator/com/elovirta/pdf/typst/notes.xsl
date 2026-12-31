@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -93,9 +95,9 @@
               <xsl:apply-templates select="t:style('note-label')/@color" mode="color"/>
             </xsl:with-param>
             <xsl:with-param name="default" as="element()">
-              <t:note-color>
+              <tpl:note-color>
                 <t:variable name="type"/>
-              </t:note-color>
+              </tpl:note-color>
             </xsl:with-param>
           </xsl:call-template>
         </t:arg>
@@ -131,12 +133,12 @@
             <xsl:with-param name="default" as="element()">
               <t:dictionary>
                 <t:arg name="left">
-                  <t:add>
+                  <op:add>
                     <t:length>2pt</t:length>
-                    <t:note-color>
+                    <tpl:note-color>
                       <t:variable name="type"/>
-                    </t:note-color>
-                  </t:add>
+                    </tpl:note-color>
+                  </op:add>
                 </t:arg>
               </t:dictionary>
             </xsl:with-param>
@@ -147,16 +149,16 @@
     <xsl:if test="exists($arguments)">
       <t:group>
         <t:let name="note">
-          <t:note method="with" break="true">
+          <tpl:note method="with" break="true">
             <xsl:sequence select="$arguments"/>
-          </t:note>
+          </tpl:note>
         </t:let>
         <t:let name="hazard-statement">
-          <t:hazard-statement method="with">
+          <tpl:hazard-statement method="with">
             <t:arg name="note">
               <t:variable name="note"/>
             </t:arg>
-          </t:hazard-statement>
+          </tpl:hazard-statement>
         </t:let>
       </t:group>
     </xsl:if>

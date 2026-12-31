@@ -2,30 +2,38 @@
                 xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:t="http://com.elovirta.pdf/typst"
-                exclude-result-prefixes="xs t"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
+                exclude-result-prefixes="xs t op std tpl"
                 expand-text="yes">
 
   <!--
     Converts an XML syntax tree of Typst code to Typst code.
 
-    Structure:
+    Syntax, in the namespace http://com.elovirta.pdf/typst (t). Other elements in this namespace are an error.
 
     - document, group: Groups of statements, with an empty line between groups.
     - import, comment, let, set, show, if, code-block, verbatim: Statements. The content of verbatim is Typst code.
     - params, param: Parameters of a let or a function. With @spread, a parameter collects the other arguments.
     - selector: Selector of a show rule.
-
-    Expressions:
-
-    - string, length, color, literal, content, variable: Values. A variable can have fields, such as "it.dest".
+    - string, length, color, literal, content: Values.
+    - variable: Reference to a variable or to a function, without a call. The name can have fields, such as "it.dest".
     - array, dictionary: Collections. The entries of a dictionary are arg elements.
-    - add: Values joined with the + operator.
     - function, context: Function without a name, and context expression.
     - method: Call of the method @name of the first child.
     - arg: Named argument.
     - label: Label, such as <dita:note>.
-    - Any other element is a call of the function that has the same name, such as text or block. With @method, it is a
-      call of a method of the function, such as "with". In a selector, an element without @method is not a call.
+
+    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op):
+
+    - add: Values joined with the + operator.
+
+    Function calls. The name of the element is the name of the function, and the children are the arguments. With
+    @method, it is a call of a method of the function, such as "with".
+
+    - http://com.elovirta.pdf/typst/std (std): Functions of the Typst standard library.
+    - http://com.elovirta.pdf/typst/template (tpl): Functions that base.typ or the generated template defines.
 
     With @break, each argument or item is on its own line. With @inline, a code block is on one line.
   -->
@@ -98,10 +106,6 @@
     <xsl:apply-templates select="*" mode="#current"/>
   </xsl:template>
 
-  <xsl:template match="t:selector/t:*[not(@method)]" mode="typst" priority="1">
-    <xsl:apply-templates select="." mode="function-name"/>
-  </xsl:template>
-
   <xsl:template match="t:if" mode="typst">
     <xsl:text>if {@test} </xsl:text>
     <xsl:apply-templates select="t:then" mode="#current"/>
@@ -162,7 +166,7 @@
     <xsl:value-of select="@name"/>
   </xsl:template>
 
-  <xsl:template match="t:label | t:selector/t:label" mode="typst" priority="2">
+  <xsl:template match="t:label" mode="typst">
     <xsl:text>&lt;{@name}></xsl:text>
   </xsl:template>
 
@@ -190,13 +194,6 @@
     <xsl:apply-templates select="*" mode="#current"/>
   </xsl:template>
 
-  <xsl:template match="t:add" mode="typst">
-    <xsl:for-each select="*">
-      <xsl:if test="position() ne 1"> + </xsl:if>
-      <xsl:apply-templates select="." mode="#current"/>
-    </xsl:for-each>
-  </xsl:template>
-
   <xsl:template match="t:function" mode="typst">
     <xsl:apply-templates select="t:params" mode="#current"/>
     <xsl:text> => </xsl:text>
@@ -220,23 +217,35 @@
     </xsl:call-template>
   </xsl:template>
 
+  <!-- Operators -->
+
+  <xsl:template match="op:add" mode="typst">
+    <xsl:for-each select="*">
+      <xsl:if test="position() ne 1"> + </xsl:if>
+      <xsl:apply-templates select="." mode="#current"/>
+    </xsl:for-each>
+  </xsl:template>
+
   <!-- Calls -->
 
-  <xsl:template match="t:*" mode="typst" priority="-1">
+  <xsl:template match="std:* | tpl:*" mode="typst">
     <xsl:apply-templates select="." mode="function-name"/>
     <xsl:if test="@method">.{@method}</xsl:if>
     <xsl:call-template name="t:list"/>
   </xsl:template>
 
-  <xsl:template match="t:*" mode="function-name">
+  <xsl:template match="std:* | tpl:*" mode="function-name">
     <xsl:value-of select="local-name()"/>
   </xsl:template>
 
   <!-- Elements that have a shorter name than their function, as in the document model of com.elovirta.typst. -->
 
-  <xsl:template match="t:caption" mode="function-name">figure.caption</xsl:template>
+  <xsl:template match="std:caption" mode="function-name">figure.caption</xsl:template>
 
-  <xsl:template match="t:cell" mode="function-name">table.cell</xsl:template>
+  <xsl:template match="std:cell" mode="function-name">table.cell</xsl:template>
+
+  <!-- The title page has a parameter with the same name. -->
+  <xsl:template match="std:title" mode="function-name">std.title</xsl:template>
 
   <!-- Arguments or items in parentheses. -->
   <xsl:template name="t:list">

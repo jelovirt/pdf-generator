@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -72,8 +74,8 @@
     <xsl:variable name="groups" as="element(t:group)*">
       <xsl:call-template name="common-variables"/>
       <xsl:sequence select="
-        $indented-function[$theme-function//t:indented],
-        $margin-block-function[$theme-function//t:margin-block]"/>
+        $indented-function[$theme-function//tpl:indented],
+        $margin-block-function[$theme-function//tpl:margin-block]"/>
       <xsl:call-template name="title-number"/>
       <xsl:call-template name="title-styles"/>
       <xsl:call-template name="toc-styles"/>
@@ -117,10 +119,10 @@
   </xsl:function>
 
   <!-- Convert the content of a header, a label, or a separator to an expression. -->
-  <xsl:template name="content" as="element(t:add)">
+  <xsl:template name="content" as="element(op:add)">
     <xsl:param name="content" as="array(*)"/>
     <xsl:param name="fields" select="map{}" as="map(xs:string, xs:string)"/>
-    <t:add>
+    <op:add>
       <xsl:for-each select="$content?*">
         <xsl:choose>
           <xsl:when test=".?kind eq 'text'">
@@ -137,7 +139,7 @@
       <xsl:on-empty>
         <t:literal>none</t:literal>
       </xsl:on-empty>
-    </t:add>
+    </op:add>
   </xsl:template>
 
   <!-- Names of the fields in a theme, and the variables in a header or a footer that have the values. -->
@@ -287,7 +289,7 @@
   <xsl:template name="document-template" as="element(t:group)">
     <t:group>
       <t:let name="document-template">
-        <t:document-template method="with" break="true">
+        <tpl:document-template method="with" break="true">
           <t:arg name="theme">
             <t:variable name="theme"/>
           </t:arg>
@@ -305,9 +307,9 @@
                 <t:variable name="it.title"/>
               </xsl:with-param>
               <xsl:with-param name="default" as="element()">
-                <t:chapter-title>
+                <tpl:chapter-title>
                   <t:variable name="it"/>
-                </t:chapter-title>
+                </tpl:chapter-title>
               </xsl:with-param>
             </xsl:call-template>
           </t:arg>
@@ -320,9 +322,9 @@
                 <t:literal>none</t:literal>
               </xsl:with-param>
               <xsl:with-param name="default" as="element()">
-                <t:chapter-prefix>
+                <tpl:chapter-prefix>
                   <t:variable name="it"/>
-                </t:chapter-prefix>
+                </tpl:chapter-prefix>
               </xsl:with-param>
             </xsl:call-template>
           </t:arg>
@@ -347,7 +349,7 @@
           <t:arg name="code-block-font">
             <xsl:sequence select="$code-block-font"/>
           </t:arg>
-        </t:document-template>
+        </tpl:document-template>
       </t:let>
     </t:group>
   </xsl:template>
@@ -372,11 +374,11 @@
       </xsl:if>
       <xsl:for-each select="$theme ?index-column-count">
         <t:let name="index-list">
-          <t:index-list method="with">
+          <tpl:index-list method="with">
             <t:arg name="columns">
               <t:literal>{.}</t:literal>
             </t:arg>
-          </t:index-list>
+          </tpl:index-list>
         </t:let>
       </xsl:for-each>
     </t:group>

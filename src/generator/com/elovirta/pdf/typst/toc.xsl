@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -113,7 +115,7 @@
     </xsl:variable>
     <xsl:variable name="has-toc-title-style" select="$has-title-styles and exists($title-style/*)" as="xs:boolean"/>
     <t:set>
-      <t:outline>
+      <std:outline>
         <xsl:for-each select="$theme ?style-toc-maximum-level">
           <t:arg name="depth">
             <t:literal>{.}</t:literal>
@@ -124,12 +126,12 @@
             <t:length>0pt</t:length>
           </t:arg>
         </xsl:if>
-      </t:outline>
+      </std:outline>
     </t:set>
     <xsl:if test="$has-toc-styles or $has-toc-title-style">
       <t:show>
         <t:selector>
-          <t:outline/>
+          <t:variable name="outline"/>
         </t:selector>
         <t:function>
           <t:params>
@@ -141,21 +143,21 @@
             <xsl:if test="$has-toc-styles">
               <t:show>
                 <t:selector>
-                  <t:outline.entry/>
+                  <t:variable name="outline.entry"/>
                 </t:selector>
-                <t:toc-entry method="with">
+                <tpl:toc-entry method="with">
                   <t:variable name="toc-styles"/>
-                </t:toc-entry>
+                </tpl:toc-entry>
               </t:show>
             </xsl:if>
             <xsl:if test="$has-toc-title-style">
               <t:show>
                 <t:selector>
-                  <t:heading/>
+                  <t:variable name="heading"/>
                 </t:selector>
-                <t:styled-title method="with">
+                <tpl:styled-title method="with">
                   <xsl:sequence select="$title-style"/>
-                </t:styled-title>
+                </tpl:styled-title>
               </t:show>
             </xsl:if>
             <t:variable name="it"/>

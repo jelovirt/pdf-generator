@@ -1,74 +1,77 @@
-<document xmlns="http://com.elovirta.pdf/typst">
-  <group>
-    <comment>Values</comment>
-    <import src="base.typ"/>
-    <let name="string"><string>"a\b"
-c</string></let>
-    <let name="colors"><array><color>#abc</color><color>black</color><color>rgb(1, 2, 3)</color></array></let>
-    <let name="one-item"><array><length>1pt</length></array></let>
-    <let name="empty-array"><array/></let>
-    <let name="empty-dictionary"><dictionary/></let>
-    <let name="lines">
-      <dictionary break="true">
-        <arg name="a"><array break="true"><literal>1</literal></array></arg>
-        <arg name="b"><dictionary/></arg>
-      </dictionary>
-    </let>
-  </group>
-  <group>
-    <let name="no-parameters"><params/><content>#it</content></let>
-    <let name="parameters">
-      <params>
-        <param name="title"><content/></param>
-        <param name="fields" spread="true"/>
-      </params>
-      <code-block>
-        <group>
-          <let name="local"><literal>none</literal></let>
-          <set><text><arg name="size"><length>1em + 2pt</length></arg></text></set>
-        </group>
-        <group>
-          <if test="local == none">
-            <then><v><length>1cm</length></v></then>
-            <else><variable name="title"/></else>
-          </if>
-          <verbatim>
+<t:document xmlns:t="http://com.elovirta.pdf/typst"
+            xmlns:op="http://com.elovirta.pdf/typst/operator"
+            xmlns:std="http://com.elovirta.pdf/typst/std"
+            xmlns:tpl="http://com.elovirta.pdf/typst/template">
+  <t:group>
+    <t:comment>Values</t:comment>
+    <t:import src="base.typ"/>
+    <t:let name="string"><t:string>"a\b"
+c</t:string></t:let>
+    <t:let name="colors"><t:array><t:color>#abc</t:color><t:color>black</t:color><t:color>rgb(1, 2, 3)</t:color></t:array></t:let>
+    <t:let name="one-item"><t:array><t:length>1pt</t:length></t:array></t:let>
+    <t:let name="empty-array"><t:array/></t:let>
+    <t:let name="empty-dictionary"><t:dictionary/></t:let>
+    <t:let name="lines">
+      <t:dictionary break="true">
+        <t:arg name="a"><t:array break="true"><t:literal>1</t:literal></t:array></t:arg>
+        <t:arg name="b"><t:dictionary/></t:arg>
+      </t:dictionary>
+    </t:let>
+  </t:group>
+  <t:group>
+    <t:let name="no-parameters"><t:params/><t:content>#it</t:content></t:let>
+    <t:let name="parameters">
+      <t:params>
+        <t:param name="title"><t:content/></t:param>
+        <t:param name="fields" spread="true"/>
+      </t:params>
+      <t:code-block>
+        <t:group>
+          <t:let name="local"><t:literal>none</t:literal></t:let>
+          <t:set><std:text><t:arg name="size"><t:length>1em + 2pt</t:length></t:arg></std:text></t:set>
+        </t:group>
+        <t:group>
+          <t:if test="local == none">
+            <t:then><std:v><t:length>1cm</t:length></std:v></t:then>
+            <t:else><t:variable name="title"/></t:else>
+          </t:if>
+          <t:verbatim>
 for i in range(3) {
   [#i]
 }
-</verbatim>
-        </group>
-      </code-block>
-    </let>
-  </group>
-  <group>
-    <show><selector><label name="dita:note"/></selector><variable name="underline"/></show>
-    <show><selector><caption/></selector><set><par><arg name="leading"><length>1em</length></arg></par></set></show>
-    <show>
-      <selector><figure method="where"><arg name="kind"><variable name="table"/></arg></figure></selector>
-      <function>
-        <params><param name="it"/></params>
-        <code-block inline="true">
-          <set><cell><arg name="fill"><color>white</color></arg></cell></set>
-          <variable name="it"/>
-        </code-block>
-      </function>
-    </show>
-  </group>
-  <group>
-    <let name="total"><add><length>1pt</length><variable name="leading"/></add></let>
-    <let name="by-type">
-      <function>
-        <params><param name="type"/></params>
-        <method name="at">
-          <dictionary><arg name="tip"><color>#fff</color></arg></dictionary>
-          <variable name="type"/>
-          <arg name="default"><literal>none</literal></arg>
-        </method>
-      </function>
-    </let>
-    <let name="page-number"><context><counter.display/></context></let>
-    <let name="spread"><function><params><param name="args" spread="true"/></params><literal>none</literal></function></let>
-    <let name="note"><note method="with" break="true"><arg name="inset"><length>0pt</length></arg></note></let>
-  </group>
-</document>
+</t:verbatim>
+        </t:group>
+      </t:code-block>
+    </t:let>
+  </t:group>
+  <t:group>
+    <t:show><t:selector><t:label name="dita:note"/></t:selector><t:variable name="underline"/></t:show>
+    <t:show><t:selector><t:variable name="figure.caption"/></t:selector><t:set><std:par><t:arg name="leading"><t:length>1em</t:length></t:arg></std:par></t:set></t:show>
+    <t:show>
+      <t:selector><std:figure method="where"><t:arg name="kind"><t:variable name="table"/></t:arg></std:figure></t:selector>
+      <t:function>
+        <t:params><t:param name="it"/></t:params>
+        <t:code-block inline="true">
+          <t:set><std:cell><t:arg name="fill"><t:color>white</t:color></t:arg></std:cell></t:set>
+          <t:variable name="it"/>
+        </t:code-block>
+      </t:function>
+    </t:show>
+  </t:group>
+  <t:group>
+    <t:let name="total"><op:add><t:length>1pt</t:length><t:variable name="leading"/></op:add></t:let>
+    <t:let name="by-type">
+      <t:function>
+        <t:params><t:param name="type"/></t:params>
+        <t:method name="at">
+          <t:dictionary><t:arg name="tip"><t:color>#fff</t:color></t:arg></t:dictionary>
+          <t:variable name="type"/>
+          <t:arg name="default"><t:literal>none</t:literal></t:arg>
+        </t:method>
+      </t:function>
+    </t:let>
+    <t:let name="page-number"><t:context><std:counter.display/></t:context></t:let>
+    <t:let name="spread"><t:function><t:params><t:param name="args" spread="true"/></t:params><t:literal>none</t:literal></t:function></t:let>
+    <t:let name="note"><tpl:note method="with" break="true"><t:arg name="inset"><t:length>0pt</t:length></t:arg></tpl:note></t:let>
+  </t:group>
+</t:document>

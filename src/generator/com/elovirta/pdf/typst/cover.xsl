@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -21,15 +23,15 @@
   <xsl:variable name="has-cover-styles" as="xs:boolean"
                 select="exists(($cover, $cover-title, $cover-subtitle)/@*) or exists($cover-title-content)"/>
 
-  <xsl:template name="cover-image" as="element(t:place)?">
+  <xsl:template name="cover-image" as="element(std:place)?">
     <xsl:variable name="horizontal" select="string($cover/@background-position-horizontal)" as="xs:string"/>
     <xsl:variable name="vertical" select="string($cover/@background-position-vertical)" as="xs:string"/>
     <xsl:for-each select="t:image-path($cover/@background-image)">
-      <t:place>
-        <t:add>
+      <std:place>
+        <op:add>
           <t:variable name="{(map{ 'center': 'horizon', 'bottom': 'bottom' }($vertical), 'top')[1]}"/>
           <t:variable name="{(map{ 'center': 'center', 'right': 'right' }($horizontal), 'left')[1]}"/>
-        </t:add>
+        </op:add>
         <!-- By default, the background starts at the top left corner of the text area. -->
         <xsl:if test="$horizontal = ('', 'left')">
           <t:arg name="dx">
@@ -41,7 +43,7 @@
             <t:length>{t:format-length($margins ?top)}</t:length>
           </t:arg>
         </xsl:if>
-        <t:image>
+        <std:image>
           <t:string>{.}</t:string>
           <t:arg name="width">
             <xsl:apply-templates select="$cover/@background-size-width" mode="length"/>
@@ -49,14 +51,14 @@
           <t:arg name="height">
             <xsl:apply-templates select="$cover/@background-size-height" mode="length"/>
           </t:arg>
-        </t:image>
-      </t:place>
+        </std:image>
+      </std:place>
     </xsl:for-each>
   </xsl:template>
 
   <xsl:template name="cover-title" as="element()">
-    <xsl:variable name="title" as="element(t:std.title)">
-      <t:std.title>
+    <xsl:variable name="title" as="element(std:title)">
+      <std:title>
         <xsl:apply-templates select="$cover-title" mode="styled">
           <xsl:with-param name="expression" as="element()">
             <xsl:choose>
@@ -72,7 +74,7 @@
             </xsl:choose>
           </xsl:with-param>
         </xsl:apply-templates>
-      </t:std.title>
+      </std:title>
     </xsl:variable>
     <xsl:variable name="leading" select="t:leading($cover-title)" as="map(*)?"/>
     <!-- The leading is outside of the text, so it can't be relative to the size of the text. -->
@@ -82,13 +84,13 @@
       <xsl:when test="exists($leading)">
         <t:code-block>
           <t:set>
-            <t:par>
+            <std:par>
               <t:arg name="leading">
                 <t:length>{
                   t:format-length(t:add(map:remove($leading, 'em'), t:scale($size, ($leading ?em, 0)[1])))
                 }</t:length>
               </t:arg>
-            </t:par>
+            </std:par>
           </t:set>
           <xsl:sequence select="$title"/>
         </t:code-block>
@@ -115,7 +117,7 @@
                 <t:array/>
               </t:param>
             </t:params>
-            <t:page break="true">
+            <std:page break="true">
               <t:arg name="header">
                 <t:literal>none</t:literal>
               </t:arg>
@@ -137,7 +139,7 @@
                 <xsl:apply-templates select="$cover/@background-color" mode="color"/>
               </t:arg>
               <xsl:call-template name="cover-content"/>
-            </t:page>
+            </std:page>
           </t:let>
         </t:group>
       </xsl:when>
@@ -166,45 +168,45 @@
     <t:code-block>
       <xsl:if test="$has-title-font">
         <t:set>
-          <t:text>
+          <std:text>
             <t:arg name="font">
               <t:variable name="title-font"/>
             </t:arg>
-          </t:text>
+          </std:text>
         </t:set>
       </xsl:if>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="$cover" mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
       <t:set>
-        <t:align>
+        <std:align>
           <xsl:sequence select="$alignment[1]"/>
-        </t:align>
+        </std:align>
       </t:set>
       <t:set>
-        <t:text>
+        <std:text>
           <t:arg name="hyphenate">
             <t:literal>false</t:literal>
           </t:arg>
-        </t:text>
+        </std:text>
       </t:set>
-      <t:v>
+      <std:v>
         <xsl:sequence select="$space-before"/>
-      </t:v>
+      </std:v>
       <xsl:call-template name="cover-title"/>
       <xsl:where-populated>
-        <t:v>
+        <std:v>
           <xsl:apply-templates select="$cover-title/@space-after" mode="length"/>
-        </t:v>
+        </std:v>
       </xsl:where-populated>
       <t:if test="subtitle != none">
         <t:then>
           <xsl:where-populated>
-            <t:v>
+            <std:v>
               <xsl:apply-templates select="$cover-subtitle/@space-before" mode="length"/>
-            </t:v>
+            </std:v>
           </xsl:where-populated>
           <xsl:apply-templates select="$subtitle" mode="styled">
             <xsl:with-param name="expression" as="element()">
@@ -215,9 +217,9 @@
       </t:if>
       <t:if test="authors.len() > 0">
         <t:then>
-          <t:v>
+          <std:v>
             <t:length>2em</t:length>
-          </t:v>
+          </std:v>
           <t:verbatim>text(size: 13pt, authors.join(", "))</t:verbatim>
         </t:then>
       </t:if>

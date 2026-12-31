@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -14,9 +16,9 @@
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="." mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
     <xsl:for-each select="t:text-functions(.)">
@@ -27,11 +29,11 @@
     </xsl:for-each>
     <t:show>
       <xsl:sequence select="$selector"/>
-      <t:highlight method="with">
+      <std:highlight method="with">
         <t:arg name="fill">
           <xsl:apply-templates select="@background-color" mode="color"/>
         </t:arg>
-      </t:highlight>
+      </std:highlight>
     </t:show>
   </xsl:template>
 
@@ -41,9 +43,9 @@
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="." mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
     <xsl:for-each select="t:text-functions(.)">
@@ -56,47 +58,47 @@
       <t:show>
         <xsl:sequence select="$selector"/>
         <t:set>
-          <t:par>
+          <std:par>
             <t:arg name="leading">
               <t:length>{t:format-length(.)}</t:length>
             </t:arg>
-          </t:par>
+          </std:par>
         </t:set>
       </t:show>
     </xsl:for-each>
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:align>
+        <std:align>
           <xsl:apply-templates select="@text-align" mode="alignment"/>
-        </t:align>
+        </std:align>
       </t:set>
     </t:show>
     <xsl:if test="@text-align = 'justify'">
       <t:show>
         <xsl:sequence select="$selector"/>
         <t:set>
-          <t:par>
+          <std:par>
             <t:arg name="justify">
               <t:literal>true</t:literal>
             </t:arg>
-          </t:par>
+          </std:par>
         </t:set>
       </t:show>
     </xsl:if>
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:block>
+        <std:block>
           <xsl:apply-templates select="." mode="block"/>
-        </t:block>
+        </std:block>
       </t:set>
     </t:show>
     <t:show>
       <xsl:sequence select="$selector"/>
-      <t:indented method="with">
+      <tpl:indented method="with">
         <xsl:apply-templates select="@start-indent, @end-indent" mode="indentation"/>
-      </t:indented>
+      </tpl:indented>
     </t:show>
   </xsl:template>
 
@@ -140,9 +142,9 @@
       <xsl:with-param name="expression" as="element()">
         <xsl:choose>
           <xsl:when test="exists($arguments)">
-            <t:text>
+            <std:text>
               <xsl:sequence select="$arguments, $expression"/>
-            </t:text>
+            </std:text>
           </xsl:when>
           <xsl:otherwise>
             <xsl:sequence select="$expression"/>
@@ -162,7 +164,7 @@
       </xsl:on-completion>
       <xsl:next-iteration>
         <xsl:with-param name="result" as="element()">
-          <xsl:element name="t:{.}">
+          <xsl:element name="std:{.}">
             <xsl:sequence select="$result"/>
           </xsl:element>
         </xsl:with-param>

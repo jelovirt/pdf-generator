@@ -3,6 +3,7 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -228,14 +229,14 @@
   </xsl:template>
 
   <!-- Space before or after a block. XSL-FO measures it from the line, and Typst from the letters. -->
-  <xsl:template match="." mode="space" as="element(t:add)?">
+  <xsl:template match="." mode="space" as="element(op:add)?">
     <xsl:for-each select="t:length-value(.)">
-      <t:add>
+      <op:add>
         <xsl:if test="not(t:is-zero(.))">
           <t:length>{t:format-length(.)}</t:length>
         </xsl:if>
         <t:variable name="leading"/>
-      </t:add>
+      </op:add>
     </xsl:for-each>
   </xsl:template>
 
@@ -501,9 +502,9 @@
                 </t:dictionary>
               </xsl:when>
               <xsl:otherwise>
-                <t:add>
+                <op:add>
                   <xsl:sequence select="$width, $paint"/>
-                </t:add>
+                </op:add>
               </xsl:otherwise>
             </xsl:choose>
           </t:arg>

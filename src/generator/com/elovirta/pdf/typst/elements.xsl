@@ -3,6 +3,8 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:std="http://com.elovirta.pdf/typst/std"
+                xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -30,19 +32,19 @@
     <style name="overline" text-decoration="overline"/>
   </xsl:variable>
 
-  <!-- Elements that are Typst elements in the document, with their default look and the Typst element. -->
+  <!-- Elements that are Typst elements in the document, with their default look and a selector. -->
   <xsl:variable name="highlighting-elements" as="element(style)+">
     <style name="b" font-weight="bold">
-      <t:strong/>
+      <t:variable name="strong"/>
     </style>
     <style name="i" font-style="italic">
-      <t:emph/>
+      <t:variable name="emph"/>
     </style>
     <style name="sup">
-      <t:super/>
+      <t:variable name="super"/>
     </style>
     <style name="sub">
-      <t:sub/>
+      <t:variable name="sub"/>
     </style>
   </xsl:variable>
 
@@ -129,17 +131,17 @@
         <t:code-block inline="true">
           <t:show>
             <t:selector>
-              <t:raw/>
+              <t:variable name="raw"/>
             </t:selector>
             <t:set>
-              <t:text>
+              <std:text>
                 <t:arg name="font">
                   <xsl:sequence select="$font[not(deep-equal(., $code-font))]"/>
                 </t:arg>
                 <xsl:apply-templates select="@font-size" mode="text">
                   <xsl:with-param name="parent-size" select="$code-parent-size" tunnel="yes"/>
                 </xsl:apply-templates>
-              </t:text>
+              </std:text>
             </t:set>
           </t:show>
           <t:variable name="it"/>
@@ -191,22 +193,22 @@
     <xsl:apply-templates select="t:style('lq')" mode="block-rules">
       <xsl:with-param name="selector" as="element(t:selector)">
         <t:selector>
-          <t:quote method="where">
+          <std:quote method="where">
             <t:arg name="block">
               <t:literal>true</t:literal>
             </t:arg>
-          </t:quote>
+          </std:quote>
         </t:selector>
       </xsl:with-param>
     </xsl:apply-templates>
     <t:show>
       <t:selector>
-        <t:footnote.entry/>
+        <t:variable name="footnote.entry"/>
       </t:selector>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="t:style('fn')" mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
   </xsl:template>
@@ -224,7 +226,7 @@
     <xsl:apply-templates select="$link-text" mode="inline-rules">
       <xsl:with-param name="selector" as="element(t:selector)">
         <t:selector>
-          <t:link/>
+          <t:variable name="link"/>
         </t:selector>
       </xsl:with-param>
     </xsl:apply-templates>
@@ -244,7 +246,7 @@
     <xsl:apply-templates select="$link" mode="inline-rules">
       <xsl:with-param name="selector" as="element(t:selector)">
         <t:selector>
-          <t:ref/>
+          <t:variable name="ref"/>
         </t:selector>
       </xsl:with-param>
     </xsl:apply-templates>
@@ -281,7 +283,7 @@
     </xsl:param>
     <t:show>
       <t:selector>
-        <t:link/>
+        <t:variable name="link"/>
       </t:selector>
       <t:function>
         <t:params>
@@ -306,11 +308,11 @@
     <xsl:variable name="style" select="t:style('fig')" as="element(style)"/>
     <xsl:variable name="selector" as="element(t:selector)">
       <t:selector>
-        <t:figure method="where">
+        <std:figure method="where">
           <t:arg name="kind">
             <t:variable name="image"/>
           </t:arg>
-        </t:figure>
+        </std:figure>
       </t:selector>
     </xsl:variable>
     <xsl:variable name="box" as="element(t:arg)*">
@@ -319,25 +321,25 @@
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="$style" mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:align>
+        <std:align>
           <xsl:apply-templates select="$style/@text-align" mode="alignment"/>
-        </t:align>
+        </std:align>
       </t:set>
     </t:show>
     <t:show>
       <xsl:sequence select="$selector"/>
       <t:set>
-        <t:block>
+        <std:block>
           <xsl:apply-templates select="$style" mode="spacing"/>
-        </t:block>
+        </std:block>
       </t:set>
     </t:show>
     <xsl:if test="exists($box[not(@name = 'stroke' and t:literal)])">
@@ -347,13 +349,13 @@
           <t:params>
             <t:param name="it"/>
           </t:params>
-          <t:block>
+          <std:block>
             <t:arg name="width">
               <t:length>100%</t:length>
             </t:arg>
             <xsl:sequence select="$box[not(@name = 'stroke' and t:literal)]"/>
             <t:variable name="it"/>
-          </t:block>
+          </std:block>
         </t:function>
       </t:show>
     </xsl:if>
@@ -373,57 +375,57 @@
     </xsl:variable>
     <t:show>
       <t:selector>
-        <t:table/>
+        <t:variable name="table"/>
       </t:selector>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="$style" mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
     <xsl:for-each select="t:leading($style)">
       <t:show>
         <t:selector>
-          <t:table/>
+          <t:variable name="table"/>
         </t:selector>
         <t:set>
-          <t:par>
+          <std:par>
             <t:arg name="leading">
               <t:length>{t:format-length(.)}</t:length>
             </t:arg>
-          </t:par>
+          </std:par>
         </t:set>
       </t:show>
     </xsl:for-each>
     <t:show>
       <t:selector>
-        <t:figure method="where">
+        <std:figure method="where">
           <t:arg name="kind">
             <t:variable name="table"/>
           </t:arg>
-        </t:figure>
+        </std:figure>
       </t:selector>
       <t:set>
-        <t:block>
+        <std:block>
           <xsl:apply-templates select="$style" mode="spacing"/>
-        </t:block>
+        </std:block>
       </t:set>
     </t:show>
     <t:set>
-      <t:table>
+      <std:table>
         <t:arg name="inset">
           <xsl:apply-templates select="$entry" mode="inset"/>
         </t:arg>
-      </t:table>
+      </std:table>
     </t:set>
     <t:show>
       <t:selector>
-        <t:cell/>
+        <t:variable name="table.cell"/>
       </t:selector>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="$entry" mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
     <t:show>
@@ -431,9 +433,9 @@
         <t:label name="dita:table-header"/>
       </t:selector>
       <t:set>
-        <t:text>
+        <std:text>
           <xsl:apply-templates select="$header" mode="text"/>
-        </t:text>
+        </std:text>
       </t:set>
     </t:show>
     <xsl:call-template name="caption-rules">
@@ -449,20 +451,20 @@
     <xsl:variable name="number" select="$theme('style-' || $name || '-caption-number')" as="xs:string?"/>
     <xsl:variable name="figure" as="element(t:selector)">
       <t:selector>
-        <t:figure method="where">
+        <std:figure method="where">
           <t:arg name="kind">
             <t:variable name="{$kind}"/>
           </t:arg>
-        </t:figure>
+        </std:figure>
       </t:selector>
     </xsl:variable>
     <xsl:variable name="caption" as="element(t:selector)">
       <t:selector>
-        <t:caption method="where">
+        <std:caption method="where">
           <t:arg name="kind">
             <t:variable name="{$kind}"/>
           </t:arg>
-        </t:caption>
+        </std:caption>
       </t:selector>
     </xsl:variable>
     <xsl:apply-templates select="t:style($name || '-caption')" mode="block-rules">
@@ -472,11 +474,11 @@
       <t:show>
         <xsl:sequence select="$figure"/>
         <t:set>
-          <t:caption>
+          <std:caption>
             <t:arg name="position">
               <t:variable name="{if (. = ('before', 'top')) then 'top' else 'bottom'}"/>
             </t:arg>
-          </t:caption>
+          </std:caption>
         </t:set>
       </t:show>
     </xsl:for-each>
@@ -485,11 +487,11 @@
         <t:show>
           <xsl:sequence select="$figure"/>
           <t:set>
-            <t:figure>
+            <std:figure>
               <t:arg name="numbering">
                 <t:variable name="chapter-figure-number"/>
               </t:arg>
-            </t:figure>
+            </std:figure>
           </t:set>
         </t:show>
       </xsl:when>
@@ -513,14 +515,14 @@
     </xsl:variable>
     <t:group>
       <t:let name="dita-table">
-        <t:dita-table method="with">
+        <tpl:dita-table method="with">
           <t:arg name="header-fill">
             <xsl:apply-templates select="t:style('table-header')/@background-color" mode="color"/>
           </t:arg>
           <t:arg name="border">
             <xsl:sequence select="$border[not(self::t:literal or t:arg[1]/@name = 'top')]"/>
           </t:arg>
-        </t:dita-table>
+        </tpl:dita-table>
       </t:let>
     </t:group>
   </xsl:template>
@@ -555,14 +557,14 @@
     <xsl:variable name="is-pattern" as="xs:boolean"
                   select="every $format in $formats satisfies not(matches($format(1) || $format(3), '[1aAiI*]'))"/>
     <t:set>
-      <t:list>
+      <std:list>
         <xsl:sequence select="$spacing"/>
-      </t:list>
+      </std:list>
     </t:set>
     <t:set>
-      <t:enum>
+      <std:enum>
         <xsl:sequence select="$spacing"/>
-      </t:enum>
+      </std:enum>
     </t:set>
     <xsl:if test="$has-bullets or exists($label-arguments)">
       <xsl:variable name="markers" as="element(t:array)">
@@ -573,15 +575,15 @@
         </t:array>
       </xsl:variable>
       <t:set>
-        <t:list>
+        <std:list>
           <t:arg name="marker">
             <xsl:choose>
               <xsl:when test="exists($label-arguments)">
                 <t:method name="map">
                   <xsl:sequence select="$markers"/>
-                  <t:text method="with">
+                  <std:text method="with">
                     <xsl:sequence select="$label-arguments"/>
-                  </t:text>
+                  </std:text>
                 </t:method>
               </xsl:when>
               <xsl:otherwise>
@@ -589,22 +591,22 @@
               </xsl:otherwise>
             </xsl:choose>
           </t:arg>
-        </t:list>
+        </std:list>
       </t:set>
     </xsl:if>
     <xsl:choose>
       <xsl:when test="$has-formats and $is-pattern and empty($label-arguments)">
         <t:set>
-          <t:enum>
+          <std:enum>
             <t:arg name="numbering">
               <t:string>{string-join($formats?*)}</t:string>
             </t:arg>
-          </t:enum>
+          </std:enum>
         </t:set>
       </xsl:when>
       <xsl:when test="$has-formats or exists($label-arguments)">
         <t:set>
-          <t:enum>
+          <std:enum>
             <t:arg name="full">
               <t:literal>true</t:literal>
             </t:arg>
@@ -634,7 +636,7 @@
                 </t:code-block>
               </t:function>
             </t:arg>
-          </t:enum>
+          </std:enum>
         </t:set>
       </xsl:when>
     </xsl:choose>
