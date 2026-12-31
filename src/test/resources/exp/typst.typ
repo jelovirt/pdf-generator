@@ -6,6 +6,8 @@
 
 // Space between lines of text.
 #let leading = 14pt - 0.66em
+// Font of titles, captions, and the title page, if they have no font of their own.
+#let title-font = brand-font
 
 // Indent a block. The outer block has only the spacing that rules set, not the background and the borders.
 #let indented(..padding, body) = block(
@@ -105,6 +107,8 @@
   set text(font: "Libertinus Serif", size: 10pt, fill: rgb("#333"))
   set par(leading: leading, spacing: 6pt + leading, justify: false)
 
+  show heading: set text(font: title-font)
+  show figure.caption: set text(font: title-font)
   set heading(numbering: title-number)
   show heading.where(outlined: true): it => styled-title(heading-style(it), it)
 
@@ -166,6 +170,7 @@
   numbering: none,
   background: place(bottom + center, image("theme/1-logo.svg", width: 10cm)),
   {
+    set text(font: title-font)
     set align(center)
     set text(hyphenate: false)
     v(5cm)

@@ -94,6 +94,8 @@
   </xsl:variable>
 
   <xsl:variable name="body" select="t:style('body')" as="map(*)"/>
+  <!-- In the PDF plug-in, the font of the body text doesn't apply to titles, captions, and the cover. -->
+  <xsl:variable name="title-font" select="$body ?font-family ! t:font('sans-serif')" as="xs:string?"/>
   <xsl:variable name="body-size" as="map(*)"
                 select="(t:parse-length($body ?font-size)[empty(.('em')) and empty(.('%'))], map{ 'pt': 11 })[1]"/>
   <!-- Distance of the body text from the page margin. Titles are not indented. -->
@@ -523,6 +525,8 @@
 
   <xsl:function name="t:title-rules" as="xs:string*">
     <xsl:sequence select="
+      ('show heading: set text(font: title-font)',
+       'show figure.caption: set text(font: title-font)')[exists($title-font)],
       (if ($has-mixed-numbering) then 'set heading(numbering: title-number)'
        else if ($numbered-levels[1]) then 'set heading(numbering: topic-number)'
        else ()),
@@ -967,6 +971,7 @@
           t:color($cover ?background-color) ! ('fill: ' || . || ','),
           '{',
           t:indent((
+            'set text(font: title-font)'[exists($title-font)],
             t:set((), 'text', t:text-arguments($cover)),
             'set align(' || (t:alignment($title), t:alignment($cover), 'center')[1] || ')',
             'set text(hyphenate: false)',
@@ -993,6 +998,14 @@
         "/>
     </xsl:if>
   </xsl:variable>
+
+  <!-- Default title page with the font of titles, for a theme that has no styles for the cover. -->
+  <xsl:variable name="styled-title-page" as="xs:string*" select="
+    if (exists($title-page)) then $title-page
+    else ('#let title-page = (..fields) => {',
+          '  set text(font: title-font)',
+          '  title-page(..fields)',
+          '}')[exists($title-font)]"/>
 
   <!-- Leading in the size of the text that a style sets, for use outside of that text. -->
   <xsl:function name="t:styled-leading" as="xs:string">
@@ -1047,7 +1060,7 @@
 
   <xsl:variable name="template-arguments" as="xs:string*" select="
     'theme: theme',
-    'title-page: title-page'[exists($title-page)],
+    'title-page: title-page'[exists($styled-title-page)],
     t:chapter-label('[#it.label #it.title]', 'it.title', 'chapter-title(it)') ! ('chapter-title: ' || .),
     t:chapter-label('[#it.label ]', 'none', 'chapter-prefix(it)') ! ('chapter-prefix: ' || .),
     'chapter-start: &quot;odd&quot;'[$starts-on-odd-page],
@@ -1086,6 +1099,8 @@
      then ('// Distance of the text from the left page margin. Titles start at the margin.',
            '#let body-indent = ' || t:format-length($body-indent))
      else ()),
+    $title-font ! ('// Font of titles, captions, and the title page, if they have no font of their own.',
+                   '#let title-font = ' || .),
     t:section($indented[some $line in $theme-rules satisfies contains($line, 'indented.with(')]),
     t:section($margin-block[some $line in $theme-rules satisfies contains($line, 'margin-block(')]),
     t:section($title-number),
@@ -1096,7 +1111,7 @@
     t:indent($theme-rules),
     '  body',
     '}',
-    t:section($title-page),
+    t:section($styled-title-page),
     t:section($chapter-introduction),
     t:section($note-function),
     t:section($table-function),

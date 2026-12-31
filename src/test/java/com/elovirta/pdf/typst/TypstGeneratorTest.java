@@ -43,7 +43,7 @@ public class TypstGeneratorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"empty", "typst", "typst-indent"})
+    @ValueSource(strings = {"empty", "typst", "typst-indent", "typst-title-font"})
     public void generate(final String name) throws URISyntaxException, IOException {
         generator.generate(reader.read(resource("src/" + name + ".yaml")), tempDir.toFile());
 

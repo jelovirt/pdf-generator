@@ -61,6 +61,8 @@ To use a theme with Typst, install both plug-ins and set `theme`:
 
 The generated template extends `base.typ` of the Typst plug-in, and contains only what the theme sets. To add the values of the default theme, set `extends: default` in the theme.
 
+As in PDF2 output, the font of the `body` style doesn't apply to titles, captions, and the cover. They are sans-serif unless the theme sets their font.
+
 The following aren't supported:
 
 - Fields and variables in content that the Typst plug-in doesn't have. The build log has a warning for each.
