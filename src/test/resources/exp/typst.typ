@@ -46,9 +46,13 @@
 
 #let heading-style(it) = {
   let (kind, depth) = topic-fields(it)
-  if it.at("label", default: none) == <dita:index-title> { heading-styles.at("index", default: (:)) }
-  else if kind == "topic" { heading-styles.topics.at(depth - 1, default: (:)) }
-  else { heading-styles.at(kind, default: (:)) }
+  if it.at("label", default: none) == <dita:index-title> {
+    heading-styles.at("index", default: (:))
+  } else if kind == "topic" {
+    heading-styles.topics.at(depth - 1, default: (:))
+  } else {
+    heading-styles.at(kind, default: (:))
+  }
 }
 
 // Set the style of a title.

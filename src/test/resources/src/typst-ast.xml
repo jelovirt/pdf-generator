@@ -1,0 +1,117 @@
+<t:document xmlns:t="http://com.elovirta.pdf/typst"
+            xmlns:op="http://com.elovirta.pdf/typst/operator"
+            xmlns:std="http://com.elovirta.pdf/typst/std"
+            xmlns:tpl="http://com.elovirta.pdf/typst/template">
+  <t:group>
+    <t:comment>Values</t:comment>
+    <t:import src="base.typ"/>
+    <t:let name="string"><t:string>"a\b"
+c</t:string></t:let>
+    <t:let name="colors"><t:array><t:color>#abc</t:color><t:color>black</t:color><t:color>rgb(1, 2, 3)</t:color></t:array></t:let>
+    <t:let name="one-item"><t:array><t:length>1pt</t:length></t:array></t:let>
+    <t:let name="empty-array"><t:array/></t:let>
+    <t:let name="empty-dictionary"><t:dictionary/></t:let>
+    <t:let name="lines">
+      <t:dictionary break="true">
+        <t:entry key="a"><t:array break="true"><t:literal>1</t:literal></t:array></t:entry>
+        <t:entry key="b"><t:dictionary/></t:entry>
+      </t:dictionary>
+    </t:let>
+  </t:group>
+  <t:group>
+    <t:let name="no-parameters"><t:params/><t:content><t:variable name="it"/> (<t:variable name="it.dest"/>)</t:content></t:let>
+    <t:let name="parameters">
+      <t:params>
+        <t:param name="title"><t:content/></t:param>
+        <t:param name="fields" spread="true"/>
+      </t:params>
+      <t:code-block>
+        <t:group>
+          <t:let name="local"><t:literal>none</t:literal></t:let>
+          <t:set><std:text><t:arg name="size"><t:length>1em + 2pt</t:length></t:arg></std:text></t:set>
+        </t:group>
+        <t:group>
+          <t:if>
+            <t:test><op:eq><t:variable name="local"/><t:literal>none</t:literal></op:eq></t:test>
+            <t:then><std:v><t:length>1cm</t:length></std:v></t:then>
+            <t:else><t:variable name="title"/></t:else>
+          </t:if>
+          <t:if>
+            <t:test><op:in><t:string>a</t:string><t:variable name="fields"/></op:in></t:test>
+            <t:then><t:literal>1</t:literal></t:then>
+            <t:else>
+              <t:if>
+                <t:test><op:gt><t:variable name="count"/><t:literal>0</t:literal></op:gt></t:test>
+                <t:then><t:literal>2</t:literal></t:then>
+              </t:if>
+            </t:else>
+          </t:if>
+          <t:if inline="true">
+            <t:test>
+              <op:and>
+                <op:ne><t:variable name="local"/><t:literal>none</t:literal></op:ne>
+                <t:variable name="enabled"/>
+              </op:and>
+            </t:test>
+            <t:then><t:return><t:variable name="title"/></t:return></t:then>
+          </t:if>
+        </t:group>
+      </t:code-block>
+    </t:let>
+  </t:group>
+  <t:group>
+    <t:show><t:selector><t:label name="dita:note"/></t:selector><t:variable name="underline"/></t:show>
+    <t:show><t:selector><t:variable name="figure.caption"/></t:selector><t:set><std:par><t:arg name="leading"><t:length>1em</t:length></t:arg></std:par></t:set></t:show>
+    <t:show>
+      <t:selector><std:figure method="where"><t:arg name="kind"><t:variable name="table"/></t:arg></std:figure></t:selector>
+      <t:function>
+        <t:params><t:param name="it"/></t:params>
+        <t:code-block inline="true">
+          <t:set><std:cell><t:arg name="fill"><t:color>white</t:color></t:arg></std:cell></t:set>
+          <t:variable name="it"/>
+        </t:code-block>
+      </t:function>
+    </t:show>
+  </t:group>
+  <t:group>
+    <t:let name="total"><op:add><t:length>1pt</t:length><t:variable name="leading"/></op:add></t:let>
+    <t:let name="nested">
+      <op:subtract>
+        <op:add><t:variable name="a"/><t:variable name="b"/></op:add>
+        <op:add><t:variable name="c"/><t:variable name="d"/></op:add>
+      </op:subtract>
+    </t:let>
+    <t:let name="is-sum-zero">
+      <op:eq>
+        <op:and><t:variable name="a"/><t:variable name="b"/></op:and>
+        <op:add><t:variable name="c"/><t:variable name="d"/></op:add>
+      </op:eq>
+    </t:let>
+    <t:let>
+      <t:pattern><t:variable name="first"/><t:variable name="second"/></t:pattern>
+      <std:calc.min><t:spread><t:variable name="numbers"/></t:spread></std:calc.min>
+    </t:let>
+    <t:let name="length">
+      <t:method name="len"><op:add><t:variable name="a"/><t:variable name="b"/></op:add></t:method>
+    </t:let>
+    <t:let name="drawn">
+      <t:call>
+        <t:method name="at"><t:variable name="style"/><t:string>draw</t:string></t:method>
+        <t:variable name="it"/>
+      </t:call>
+    </t:let>
+    <t:let name="by-type">
+      <t:function>
+        <t:params><t:param name="type"/></t:params>
+        <t:method name="at">
+          <t:dictionary><t:entry key="tip"><t:color>#fff</t:color></t:entry></t:dictionary>
+          <t:variable name="type"/>
+          <t:arg name="default"><t:literal>none</t:literal></t:arg>
+        </t:method>
+      </t:function>
+    </t:let>
+    <t:let name="page-number"><t:context><std:counter.display/></t:context></t:let>
+    <t:let name="spread"><t:function><t:params><t:param name="args" spread="true"/></t:params><t:literal>none</t:literal></t:function></t:let>
+    <t:let name="note"><tpl:note method="with" break="true"><t:arg name="inset"><t:length>0pt</t:length></t:arg></tpl:note></t:let>
+  </t:group>
+</t:document>

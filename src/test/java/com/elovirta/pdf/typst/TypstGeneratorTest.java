@@ -1,9 +1,8 @@
 package com.elovirta.pdf.typst;
 
+import com.elovirta.pdf.common.ClasspathResolver;
 import com.elovirta.pdf.common.ThemeReader;
-import net.sf.saxon.s9api.Processor;
-import net.sf.saxon.s9api.SaxonApiException;
-import net.sf.saxon.s9api.XdmItem;
+import net.sf.saxon.s9api.*;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.dita.dost.log.DITAOTAntLogger;
@@ -15,9 +14,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.stream.StreamSource;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,11 +45,45 @@ public class TypstGeneratorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"empty", "typst", "typst-indent", "typst-title-font"})
+    @ValueSource(strings = {"empty", "typst", "typst-indent", "typst-title-font", "typst-chapter-toc"})
     public void generate(final String name) throws URISyntaxException, IOException {
         generator.generate(reader.read(resource("src/" + name + ".yaml")), tempDir.toFile());
 
         assertEquals(Files.readString(resource("exp/" + name + ".typ").toPath()), template());
+    }
+
+    @Test
+    public void serializeSyntaxTree() throws URISyntaxException, IOException, SaxonApiException, TransformerException {
+        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), serialize("src/typst-ast.xml") + "\n");
+    }
+
+    @Test
+    public void serializeSyntaxTree_unknownSyntax() {
+        final SaxonApiException e = assertThrows(SaxonApiException.class, () -> serialize("src/typst-ast-unknown.xml"));
+
+        assertEquals("XTDE0555", e.getErrorCode().getLocalName());
+    }
+
+    @Test
+    public void serializeSyntaxTree_argumentInDictionary() {
+        final SaxonApiException e = assertThrows(SaxonApiException.class,
+                () -> serialize("src/typst-ast-dictionary-arg.xml"));
+
+        assertEquals("XTDE0555", e.getErrorCode().getLocalName());
+    }
+
+    private String serialize(final String tree)
+            throws URISyntaxException, SaxonApiException, TransformerException {
+        final XdmNode document = processor.newDocumentBuilder().build(new StreamSource(resource(tree)));
+        final Xslt30Transformer transformer = processor.newXsltCompiler()
+                .compile(new ClasspathResolver().resolve("classpath:/com/elovirta/pdf/typst/ast2typ.xsl", null))
+                .load30();
+        transformer.setInitialMode(new QName("typst"));
+        final StringWriter result = new StringWriter();
+        final Serializer serializer = processor.newSerializer(result);
+        serializer.setOutputProperty(Serializer.Property.METHOD, "text");
+        transformer.applyTemplates(document.children().iterator().next(), serializer);
+        return result.toString();
     }
 
     @Test
