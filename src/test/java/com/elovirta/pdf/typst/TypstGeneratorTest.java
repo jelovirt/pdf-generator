@@ -19,6 +19,7 @@ import javax.xml.transform.stream.StreamSource;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -59,9 +60,13 @@ public class TypstGeneratorTest {
                 .load30();
         transformer.setInitialMode(new QName("typst"));
 
-        final XdmValue act = transformer.applyTemplates(tree.children().iterator().next());
+        final StringWriter act = new StringWriter();
+        final Serializer serializer = processor.newSerializer(act);
+        serializer.setOutputProperty(Serializer.Property.METHOD, "text");
 
-        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), act.itemAt(0).getStringValue() + "\n");
+        transformer.applyTemplates(tree.children().iterator().next(), serializer);
+
+        assertEquals(Files.readString(resource("exp/typst-ast.typ").toPath()), act + "\n");
     }
 
     @Test

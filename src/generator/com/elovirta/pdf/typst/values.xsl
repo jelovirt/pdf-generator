@@ -10,7 +10,8 @@
     Conversion of property values to the syntax tree of Typst code. For the elements, see ast2typ.xsl.
 
     A length is a map from units to numbers, such as map{'mm': 20, 'pt': 50} for "20mm + 50pt", because the size of
-    relative units is not known here. The unit of plain numbers is ''. A style is a map from property names to values.
+    relative units is not known here. The unit of plain numbers is ''. A style is a style element that has the properties
+    as attributes.
   -->
 
   <xsl:import href="colors.xsl"/>
@@ -20,54 +21,6 @@
   <xsl:variable name="t:units" as="xs:string+" select="'mm', 'cm', 'in', 'pt', 'em', '%', ''"/>
 
   <xsl:variable name="t:zero" as="map(*)" select="map{}"/>
-
-  <!-- Named argument, if it has a value. -->
-  <xsl:function name="t:arg" as="element(t:arg)?">
-    <xsl:param name="name" as="xs:string"/>
-    <xsl:param name="value" as="element()?"/>
-    <xsl:if test="exists($value)">
-      <t:arg name="{$name}">
-        <xsl:sequence select="$value"/>
-      </t:arg>
-    </xsl:if>
-  </xsl:function>
-
-  <xsl:function name="t:string" as="element(t:string)">
-    <xsl:param name="value" as="xs:string"/>
-    <t:string>{$value}</t:string>
-  </xsl:function>
-
-  <xsl:function name="t:literal" as="element(t:literal)">
-    <xsl:param name="value" as="item()"/>
-    <t:literal>{$value}</t:literal>
-  </xsl:function>
-
-  <xsl:function name="t:variable" as="element(t:variable)">
-    <xsl:param name="name" as="xs:string"/>
-    <t:variable name="{$name}"/>
-  </xsl:function>
-
-  <xsl:function name="t:dictionary" as="element(t:dictionary)">
-    <xsl:param name="entries" as="element(t:arg)*"/>
-    <t:dictionary>
-      <xsl:sequence select="$entries"/>
-    </t:dictionary>
-  </xsl:function>
-
-  <!-- Values joined with +, or the value if there is only one. -->
-  <xsl:function name="t:add-values" as="element()?">
-    <xsl:param name="values" as="element()*"/>
-    <xsl:choose>
-      <xsl:when test="count($values) gt 1">
-        <t:add>
-          <xsl:sequence select="$values"/>
-        </t:add>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:sequence select="$values"/>
-      </xsl:otherwise>
-    </xsl:choose>
-  </xsl:function>
 
   <!-- Lengths -->
 
@@ -243,21 +196,51 @@
     </xsl:if>
   </xsl:function>
 
-  <xsl:function name="t:to-length" as="element(t:length)">
+  <xsl:function name="t:percent-to-em" as="map(*)">
     <xsl:param name="length" as="map(*)"/>
-    <t:length>{t:format-length($length)}</t:length>
+    <xsl:sequence select="if (map:contains($length, '%'))
+                          then t:add(map:remove($length, '%'), map{ 'em': $length('%') div 100 })
+                          else $length"/>
   </xsl:function>
 
-  <xsl:function name="t:length" as="element(t:length)?">
-    <xsl:param name="value" as="item()?"/>
-    <xsl:sequence select="t:length-value($value) ! t:to-length(.)"/>
+  <!-- Space between lines, which is the line height without the height of capital letters. -->
+  <xsl:function name="t:leading" as="map(*)?">
+    <xsl:param name="style" as="element(style)"/>
+    <xsl:variable name="length" as="map(*)?"
+                  select="$style/@line-height ! (if (. = 'normal') then map{ 'em': 1.2 } else t:parse-length(.))"/>
+    <xsl:variable name="line-height" as="map(*)?"
+                  select="$length ! (if (exists(t:number(.))) then map{ 'em': t:number(.) } else t:percent-to-em(.))"/>
+    <xsl:sequence select="$line-height ! t:subtract(., map{ 'em': 0.66 })"/>
   </xsl:function>
 
-  <!-- Colors -->
+  <xsl:function name="t:padding" as="map(*)?">
+    <xsl:param name="style" as="element(style)"/>
+    <xsl:param name="side" as="xs:string"/>
+    <xsl:sequence select="t:length-value(($style/@*[name() = 'padding-' || $side], $style/@padding)[1])"/>
+  </xsl:function>
 
-  <xsl:function name="t:color" as="element(t:color)?">
-    <xsl:param name="value" as="item()?"/>
-    <xsl:variable name="color" select="lower-case(normalize-space(string($value)))" as="xs:string"/>
+  <!-- Values -->
+
+  <xsl:template match="." mode="length" as="element(t:length)?">
+    <xsl:for-each select="t:length-value(.)">
+      <t:length>{t:format-length(.)}</t:length>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- Space before or after a block. XSL-FO measures it from the line, and Typst from the letters. -->
+  <xsl:template match="." mode="space" as="element(t:add)?">
+    <xsl:for-each select="t:length-value(.)">
+      <t:add>
+        <xsl:if test="not(t:is-zero(.))">
+          <t:length>{t:format-length(.)}</t:length>
+        </xsl:if>
+        <t:variable name="leading"/>
+      </t:add>
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="." mode="color" as="element(t:color)?">
+    <xsl:variable name="color" select="lower-case(normalize-space(.))" as="xs:string"/>
     <xsl:choose>
       <xsl:when test="$color = ('', 'inherit', 'currentcolor', 'transparent')"/>
       <xsl:when test="$color = ('black', '#000', '#000000')">
@@ -273,12 +256,10 @@
         <t:color>{$color}</t:color>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:message>Color '{$value}' is not supported</xsl:message>
+        <xsl:message>Color '{.}' is not supported</xsl:message>
       </xsl:otherwise>
     </xsl:choose>
-  </xsl:function>
-
-  <!-- Fonts -->
+  </xsl:template>
 
   <!-- Fonts for generic names. The Typst compiler includes Libertinus Serif and DejaVu Sans Mono. -->
   <xsl:variable name="t:generic-fonts" as="map(*)" select="map{
@@ -291,30 +272,60 @@
 
   <xsl:function name="t:is-generic-monospace" as="xs:boolean">
     <xsl:param name="value" as="item()?"/>
-    <xsl:sequence select="lower-case(normalize-space(string($value))) = ('monospace', 'monospaced')"/>
+    <xsl:sequence select="lower-case(normalize-space($value)) = ('monospace', 'monospaced')"/>
   </xsl:function>
 
   <!-- String, or an array if there are many fonts. -->
-  <xsl:function name="t:font" as="element()?">
-    <xsl:param name="value" as="item()?"/>
+  <xsl:template match="." mode="font" as="element()?">
     <xsl:variable name="names" as="xs:string*"
-                  select="tokenize(string($value), ',') ! replace(normalize-space(.), '^[''&quot;]|[''&quot;]$', '')"/>
-    <xsl:variable name="fonts" as="xs:string*"
-                  select="distinct-values($names[. and . ne 'inherit']
-                                          ! (if (map:contains($t:generic-fonts, lower-case(.)))
-                                             then $t:generic-fonts(lower-case(.))
-                                             else .))"/>
+                  select="tokenize(., ',') ! replace(normalize-space(.), '^[''&quot;]|[''&quot;]$', '')"/>
+    <xsl:variable name="fonts" as="element(t:string)*">
+      <xsl:for-each select="distinct-values($names[. and . ne 'inherit']
+                                            ! (if (map:contains($t:generic-fonts, lower-case(.)))
+                                               then $t:generic-fonts(lower-case(.))
+                                               else .))">
+        <t:string>{.}</t:string>
+      </xsl:for-each>
+    </xsl:variable>
     <xsl:choose>
       <xsl:when test="count($fonts) gt 1">
         <t:array>
-          <xsl:sequence select="$fonts ! t:string(.)"/>
+          <xsl:sequence select="$fonts"/>
         </t:array>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="$fonts ! t:string(.)"/>
+        <xsl:sequence select="$fonts"/>
       </xsl:otherwise>
     </xsl:choose>
-  </xsl:function>
+  </xsl:template>
+
+  <xsl:variable name="t:alignments" as="map(*)" select="map{
+    'start': 'start', 'left': 'left', 'inside': 'start', 'center': 'center', 'end': 'end', 'right': 'right',
+    'outside': 'end'
+    }"/>
+
+  <xsl:template match="." mode="alignment" as="element(t:variable)?">
+    <xsl:for-each select="$t:alignments(string())">
+      <t:variable name="{.}"/>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- Arguments of the text function -->
+
+  <xsl:mode name="text" on-no-match="deep-skip"/>
+
+  <xsl:template match="style" mode="text" as="element(t:arg)*">
+    <xsl:apply-templates select="@font-family, @font-size, @font-weight, @font-style, @color, @letter-spacing, @hyphenate"
+                         mode="#current"/>
+  </xsl:template>
+
+  <xsl:template match="@font-family" mode="text">
+    <xsl:where-populated>
+      <t:arg name="font">
+        <xsl:apply-templates select="." mode="font"/>
+      </t:arg>
+    </xsl:where-populated>
+  </xsl:template>
 
   <xsl:variable name="t:named-sizes" as="map(*)" select="map{
     'xx-small': '0.6em', 'x-small': '0.75em', 'small': '0.89em', 'medium': '1em', 'large': '1.2em', 'x-large': '1.5em',
@@ -322,194 +333,222 @@
     }"/>
 
   <!--
-    Font size.
-
-    - $parent: Size of the text around the element, if relative sizes must be converted to it, because Typst has
+    - $parent-size: Size of the text around the element, if relative sizes must be converted to it, because Typst has
       another default size for the element.
   -->
-  <xsl:function name="t:font-size" as="element(t:length)?">
-    <xsl:param name="value" as="item()?"/>
-    <xsl:param name="parent" as="map(*)?"/>
-    <xsl:variable name="length" select="t:length-value(($t:named-sizes(string($value)), $value)[1])" as="map(*)?"/>
-    <xsl:variable name="relative" select="$length ! t:percent-to-em(.)" as="map(*)?"/>
-    <xsl:choose>
-      <xsl:when test="exists($relative ?em) and exists($parent)">
-        <xsl:sequence select="t:to-length(t:add(map:remove($relative, 'em'), t:scale($parent, $relative ?em)))"/>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:sequence select="$relative ! t:to-length(.)"/>
-      </xsl:otherwise>
-    </xsl:choose>
-  </xsl:function>
+  <xsl:template match="@font-size" mode="text">
+    <xsl:param name="parent-size" as="map(*)?" tunnel="yes"/>
+    <xsl:for-each select="t:length-value(($t:named-sizes(string()), .)[1]) ! t:percent-to-em(.)">
+      <xsl:variable name="size" as="map(*)"
+                    select="if (exists(?em) and exists($parent-size))
+                            then t:add(map:remove(., 'em'), t:scale($parent-size, ?em))
+                            else ."/>
+      <t:arg name="size">
+        <t:length>{t:format-length($size)}</t:length>
+      </t:arg>
+    </xsl:for-each>
+  </xsl:template>
 
-  <xsl:function name="t:percent-to-em" as="map(*)">
-    <xsl:param name="length" as="map(*)"/>
-    <xsl:sequence select="if (map:contains($length, '%'))
-                          then t:add(map:remove($length, '%'), map{ 'em': $length('%') div 100 })
-                          else $length"/>
-  </xsl:function>
+  <xsl:template match="@font-weight[. = ('bold', 'bolder')]" mode="text">
+    <t:arg name="weight">
+      <t:string>bold</t:string>
+    </t:arg>
+  </xsl:template>
 
-  <!-- Styles -->
+  <xsl:template match="@font-weight[. = ('normal', 'lighter')]" mode="text">
+    <t:arg name="weight">
+      <t:string>regular</t:string>
+    </t:arg>
+  </xsl:template>
 
-  <!-- Arguments of the text function. For $parent, see t:font-size. -->
-  <xsl:function name="t:text-arguments" as="element(t:arg)*">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:param name="parent" as="map(*)?"/>
-    <xsl:variable name="weight" select="string($style ?font-weight)" as="xs:string"/>
-    <xsl:variable name="slant" select="string($style ?font-style)" as="xs:string"/>
-    <xsl:sequence select="
-      t:arg('font', t:font($style ?font-family)),
-      t:arg('size', t:font-size($style ?font-size, $parent)),
-      t:arg('weight', if ($weight = ('bold', 'bolder')) then t:string('bold')
-                      else if ($weight = ('normal', 'lighter')) then t:string('regular')
-                      else if ($weight castable as xs:integer) then t:literal($weight)
-                      else ()),
-      t:arg('style', if ($slant = ('italic', 'oblique')) then t:string($slant)
-                     else if ($slant = ('normal', 'backslant')) then t:string('normal')
-                     else ()),
-      t:arg('fill', t:color($style ?color)),
-      t:arg('tracking', $style ?letter-spacing[. ne 'normal'] ! t:length(.)),
-      t:arg('hyphenate', $style ?hyphenate ! t:literal(string(.) eq 'true'))
-      "/>
-  </xsl:function>
+  <xsl:template match="@font-weight[. castable as xs:integer]" mode="text">
+    <t:arg name="weight">
+      <t:literal>{.}</t:literal>
+    </t:arg>
+  </xsl:template>
 
-  <xsl:function name="t:text-arguments" as="element(t:arg)*">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:sequence select="t:text-arguments($style, ())"/>
-  </xsl:function>
+  <xsl:template match="@font-style[. = ('italic', 'oblique')]" mode="text">
+    <t:arg name="style">
+      <t:string>{.}</t:string>
+    </t:arg>
+  </xsl:template>
+
+  <xsl:template match="@font-style[. = ('normal', 'backslant')]" mode="text">
+    <t:arg name="style">
+      <t:string>normal</t:string>
+    </t:arg>
+  </xsl:template>
+
+  <xsl:template match="@color" mode="text">
+    <xsl:where-populated>
+      <t:arg name="fill">
+        <xsl:apply-templates select="." mode="color"/>
+      </t:arg>
+    </xsl:where-populated>
+  </xsl:template>
+
+  <xsl:template match="@letter-spacing[. ne 'normal']" mode="text">
+    <xsl:where-populated>
+      <t:arg name="tracking">
+        <xsl:apply-templates select="." mode="length"/>
+      </t:arg>
+    </xsl:where-populated>
+  </xsl:template>
+
+  <xsl:template match="@hyphenate" mode="text">
+    <t:arg name="hyphenate">
+      <t:literal>{. = 'true'}</t:literal>
+    </t:arg>
+  </xsl:template>
 
   <!-- Names of functions that draw or change text, such as underline. -->
   <xsl:function name="t:text-functions" as="xs:string*">
-    <xsl:param name="style" as="map(*)"/>
+    <xsl:param name="style" as="element(style)"/>
     <xsl:sequence select="
-      map{ 'underline': 'underline', 'line-through': 'strike', 'overline': 'overline' }(string($style ?text-decoration)),
-      map{ 'uppercase': 'upper', 'lowercase': 'lower' }(string($style ?text-transform)),
-      'smallcaps'[$style ?font-variant = 'small-caps']
+      map{ 'underline': 'underline', 'line-through': 'strike', 'overline': 'overline' }(string($style/@text-decoration)),
+      map{ 'uppercase': 'upper', 'lowercase': 'lower' }(string($style/@text-transform)),
+      'smallcaps'[$style/@font-variant = 'small-caps']
       "/>
   </xsl:function>
 
-  <xsl:function name="t:alignment" as="element(t:variable)?">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:sequence select="map{ 'start': 'start', 'left': 'left', 'inside': 'start', 'center': 'center', 'end': 'end',
-                               'right': 'right', 'outside': 'end' }(string($style ?text-align)) ! t:variable(.)"/>
-  </xsl:function>
-
-  <!-- Space between lines, which is the line height without the height of capital letters. -->
-  <xsl:function name="t:leading" as="map(*)?">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:variable name="value" select="$style ?line-height" as="item()?"/>
-    <xsl:variable name="length" select="if ($value = 'normal') then map{ 'em': 1.2 } else $value ! t:parse-length(.)"
-                  as="map(*)?"/>
-    <xsl:variable name="line-height" as="map(*)?"
-                  select="$length ! (if (exists(t:number(.))) then map{ 'em': t:number(.) } else t:percent-to-em(.))"/>
-    <xsl:sequence select="$line-height ! t:subtract(., map{ 'em': 0.66 })"/>
-  </xsl:function>
+  <!-- Arguments of the block function -->
 
   <xsl:variable name="t:sides" as="map(*)"
                 select="map{ 'before': 'top', 'after': 'bottom', 'start': 'left', 'end': 'right' }"/>
 
-  <!-- Merge values of the four sides: a value if all sides have the same, or else a dictionary. -->
-  <xsl:function name="t:merge-sides" as="element()?">
-    <xsl:param name="values" as="map(xs:string, element())"/>
-    <xsl:variable name="sides" select="('before', 'after', 'start', 'end')[map:contains($values, .)]" as="xs:string*"/>
-    <xsl:variable name="first" select="$sides[1] ! $values(.)" as="element()?"/>
-    <xsl:choose>
-      <xsl:when test="empty($sides)"/>
-      <xsl:when test="count($sides) eq 4 and (every $side in $sides satisfies deep-equal($values($side), $first))">
-        <xsl:sequence select="$first"/>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:sequence select="t:dictionary($sides ! t:arg($t:sides(.), $values(.)))"/>
-      </xsl:otherwise>
-    </xsl:choose>
-  </xsl:function>
+  <xsl:template match="style" mode="block" as="element(t:arg)*">
+    <xsl:apply-templates select="." mode="spacing"/>
+    <xsl:apply-templates select="." mode="box"/>
+    <xsl:if test="@keep-together = 'always'">
+      <t:arg name="breakable">
+        <t:literal>false</t:literal>
+      </t:arg>
+    </xsl:if>
+    <xsl:if test="@keep-with-next = 'always'">
+      <t:arg name="sticky">
+        <t:literal>true</t:literal>
+      </t:arg>
+    </xsl:if>
+  </xsl:template>
 
-  <xsl:variable name="t:none" select="t:literal('none')" as="element(t:literal)"/>
+  <xsl:template match="style" mode="spacing" as="element(t:arg)*">
+    <xsl:where-populated>
+      <t:arg name="above">
+        <xsl:apply-templates select="@space-before" mode="space"/>
+      </t:arg>
+      <t:arg name="below">
+        <xsl:apply-templates select="@space-after" mode="space"/>
+      </t:arg>
+    </xsl:where-populated>
+  </xsl:template>
 
-  <xsl:function name="t:is-none" as="xs:boolean">
-    <xsl:param name="value" as="element()"/>
-    <xsl:sequence select="deep-equal($value, $t:none)"/>
-  </xsl:function>
+  <!-- Background and borders. -->
+  <xsl:template match="style" mode="box" as="element(t:arg)*">
+    <xsl:where-populated>
+      <t:arg name="fill">
+        <xsl:choose>
+          <xsl:when test="@background-color = 'transparent'">
+            <t:literal>none</t:literal>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:apply-templates select="@background-color" mode="color"/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </t:arg>
+      <t:arg name="stroke">
+        <xsl:apply-templates select="." mode="stroke"/>
+      </t:arg>
+      <t:arg name="inset">
+        <xsl:apply-templates select="." mode="inset"/>
+      </t:arg>
+    </xsl:where-populated>
+  </xsl:template>
 
   <!-- Stroke of the borders. The result is none if the style removes them, and empty if it doesn't set them. -->
-  <xsl:function name="t:stroke" as="element()?">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:variable name="styles" as="xs:string*"
-                  select="map:keys($t:sides) ! $style('border-' || . || '-style')"/>
-    <xsl:variable name="strokes" as="map(xs:string, element())">
-      <xsl:map>
-        <xsl:for-each select="map:keys($t:sides)">
-          <xsl:variable name="line" select="$style('border-' || . || '-style')" as="xs:string?"/>
-          <xsl:if test="$line and not($line = ('none', 'hidden'))">
-            <xsl:variable name="width" as="element(t:length)"
-                          select="(t:length($style('border-' || . || '-width')), t:length('1pt'))[1]"/>
-            <xsl:variable name="color" as="element(t:color)"
-                          select="(t:color($style('border-' || . || '-color')), t:color('black'))[1]"/>
-            <xsl:map-entry key="." select="if ($line = ('dotted', 'dashed'))
-                                           then t:dictionary((t:arg('paint', $color), t:arg('thickness', $width),
-                                                              t:arg('dash', t:string($line))))
-                                           else t:add-values(($width, $color))"/>
-          </xsl:if>
-        </xsl:for-each>
-      </xsl:map>
+  <xsl:template match="style" mode="stroke" as="element()?">
+    <xsl:variable name="style" select="." as="element(style)"/>
+    <xsl:variable name="strokes" as="element(t:arg)*">
+      <xsl:for-each select="'before', 'after', 'start', 'end'">
+        <xsl:variable name="border" select="'border-' || ." as="xs:string"/>
+        <xsl:variable name="line" select="$style/@*[name() = $border || '-style'][not(. = ('', 'none', 'hidden'))]"
+                      as="attribute()?"/>
+        <xsl:variable name="width" as="element(t:length)">
+          <xsl:apply-templates select="$style/@*[name() = $border || '-width'][$line]" mode="length"/>
+          <xsl:on-empty>
+            <t:length>1pt</t:length>
+          </xsl:on-empty>
+        </xsl:variable>
+        <xsl:variable name="paint" as="element(t:color)">
+          <xsl:apply-templates select="$style/@*[name() = $border || '-color'][$line]" mode="color"/>
+          <xsl:on-empty>
+            <t:color>black</t:color>
+          </xsl:on-empty>
+        </xsl:variable>
+        <xsl:if test="$line">
+          <t:arg name="{$t:sides(.)}">
+            <xsl:choose>
+              <xsl:when test="$line = ('dotted', 'dashed')">
+                <t:dictionary>
+                  <t:arg name="paint">
+                    <xsl:sequence select="$paint"/>
+                  </t:arg>
+                  <t:arg name="thickness">
+                    <xsl:sequence select="$width"/>
+                  </t:arg>
+                  <t:arg name="dash">
+                    <t:string>{$line}</t:string>
+                  </t:arg>
+                </t:dictionary>
+              </xsl:when>
+              <xsl:otherwise>
+                <t:add>
+                  <xsl:sequence select="$width, $paint"/>
+                </t:add>
+              </xsl:otherwise>
+            </xsl:choose>
+          </t:arg>
+        </xsl:if>
+      </xsl:for-each>
     </xsl:variable>
-    <xsl:sequence select="if (map:size($strokes) gt 0) then t:merge-sides($strokes)
-                          else if (exists($styles)) then $t:none
-                          else ()"/>
-  </xsl:function>
+    <xsl:call-template name="t:merge-sides">
+      <xsl:with-param name="sides" select="$strokes"/>
+    </xsl:call-template>
+    <xsl:if test="empty($strokes) and exists(@*[matches(name(), '^border-(before|after|start|end)-style$')])">
+      <t:literal>none</t:literal>
+    </xsl:if>
+  </xsl:template>
 
-  <xsl:function name="t:padding" as="map(*)?">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:param name="side" as="xs:string"/>
-    <xsl:sequence select="t:length-value(($style('padding-' || $side), $style ?padding)[1])"/>
-  </xsl:function>
-
-  <xsl:function name="t:inset" as="element()?">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:variable name="paddings" as="map(xs:string, element())">
-      <xsl:map>
-        <xsl:for-each select="map:keys($t:sides)">
-          <xsl:variable name="padding" select="t:padding($style, .)" as="map(*)?"/>
-          <xsl:if test="exists($padding)">
-            <xsl:map-entry key="." select="t:to-length($padding)"/>
-          </xsl:if>
+  <xsl:template match="style" mode="inset" as="element()?">
+    <xsl:variable name="style" select="." as="element(style)"/>
+    <xsl:call-template name="t:merge-sides">
+      <xsl:with-param name="sides" as="element(t:arg)*">
+        <xsl:for-each select="'before', 'after', 'start', 'end'">
+          <xsl:variable name="side" select="$t:sides(.)" as="xs:string"/>
+          <xsl:for-each select="t:padding($style, .)">
+            <t:arg name="{$side}">
+              <t:length>{t:format-length(.)}</t:length>
+            </t:arg>
+          </xsl:for-each>
         </xsl:for-each>
-      </xsl:map>
-    </xsl:variable>
-    <xsl:sequence select="t:merge-sides($paddings)"/>
-  </xsl:function>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
 
-  <!-- Space before or after a block. XSL-FO measures it from the line, and Typst from the letters. -->
-  <xsl:function name="t:space" as="element()?">
-    <xsl:param name="value" as="item()?"/>
-    <xsl:sequence select="t:length-value($value)
-                          ! t:add-values((.[not(t:is-zero(.))] ! t:to-length(.), t:variable('leading')))"/>
-  </xsl:function>
-
-  <xsl:function name="t:spacing-arguments" as="element(t:arg)*">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:sequence select="t:arg('above', t:space($style ?space-before)),
-                          t:arg('below', t:space($style ?space-after))"/>
-  </xsl:function>
-
-  <!-- Arguments of the block function for the background and the borders. -->
-  <xsl:function name="t:box-arguments" as="element(t:arg)*">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:sequence select="
-      t:arg('fill', if ($style ?background-color = 'transparent') then $t:none else t:color($style ?background-color)),
-      t:arg('stroke', t:stroke($style)),
-      t:arg('inset', t:inset($style))
-      "/>
-  </xsl:function>
-
-  <xsl:function name="t:block-arguments" as="element(t:arg)*">
-    <xsl:param name="style" as="map(*)"/>
-    <xsl:sequence select="
-      t:spacing-arguments($style),
-      t:box-arguments($style),
-      $style ?keep-together[. = 'always'] ! t:arg('breakable', t:literal(false())),
-      $style ?keep-with-next[. = 'always'] ! t:arg('sticky', t:literal(true()))
-      "/>
-  </xsl:function>
+  <!-- Merge values of the four sides: a value if all sides have the same, or else a dictionary. -->
+  <xsl:template name="t:merge-sides" as="element()?">
+    <xsl:param name="sides" as="element(t:arg)*"/>
+    <xsl:choose>
+      <xsl:when test="count($sides) eq 4 and (every $side in $sides satisfies deep-equal($side/*, $sides[1]/*))">
+        <xsl:sequence select="$sides[1]/*"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:where-populated>
+          <t:dictionary>
+            <xsl:sequence select="$sides"/>
+          </t:dictionary>
+        </xsl:where-populated>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
 
 </xsl:stylesheet>
