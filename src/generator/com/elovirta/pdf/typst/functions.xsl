@@ -99,7 +99,9 @@
                 </t:test>
                 <t:then>
                   <t:method name="at">
-                    <t:variable name="heading-styles.topics"/>
+                    <t:field name="topics">
+                      <t:variable name="heading-styles"/>
+                    </t:field>
                     <op:subtract>
                       <t:variable name="depth"/>
                       <t:literal>1</t:literal>
@@ -214,7 +216,9 @@
               <t:variable name="depth"/>
             </t:pattern>
             <tpl:topic-fields>
-              <t:variable name="it.element"/>
+              <t:field name="element">
+                <t:variable name="it"/>
+              </t:field>
             </tpl:topic-fields>
           </t:let>
           <t:let name="style">

@@ -65,7 +65,13 @@
               <xsl:when test="exists($cover-title-content)">
                 <xsl:call-template name="content">
                   <xsl:with-param name="content" select="$cover-title-content"/>
-                  <xsl:with-param name="fields" select="map{ 'title': 'title' }"/>
+                  <xsl:with-param name="fields" as="map(xs:string, element())">
+                    <xsl:map>
+                      <xsl:map-entry key="'title'">
+                        <t:variable name="title"/>
+                      </xsl:map-entry>
+                    </xsl:map>
+                  </xsl:with-param>
                 </xsl:call-template>
               </xsl:when>
               <xsl:otherwise>

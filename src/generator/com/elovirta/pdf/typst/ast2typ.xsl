@@ -22,7 +22,8 @@
     - string, length, color: Values.
     - literal: none, auto, a boolean, or a number.
     - content: Markup. Elements in it are expressions.
-    - variable: Reference to a variable or to a function, without a call. The name can have fields, such as "it.dest".
+    - variable: Reference to a variable or to a function, without a call.
+    - field: Field @name of the child, such as it.dest. The child can be any expression.
     - array, dictionary: Collections. The children of a dictionary are entry elements.
     - entry: Value of the key @key in a dictionary.
     - function, context: Function without a name, and context expression.
@@ -176,8 +177,13 @@
     <xsl:text>rgb("{.}")</xsl:text>
   </xsl:template>
 
-  <xsl:template match="t:variable" mode="typst">
+  <xsl:template match="t:variable[not(contains(@name, '.'))]" mode="typst">
     <xsl:value-of select="@name"/>
+  </xsl:template>
+
+  <xsl:template match="t:field" mode="typst">
+    <xsl:apply-templates select="*" mode="#current"/>
+    <xsl:text>.{@name}</xsl:text>
   </xsl:template>
 
   <xsl:template match="t:label" mode="typst">
@@ -329,7 +335,7 @@
   <!-- Parentheses for expressions that would otherwise be split. -->
   <xsl:template match="op:*/*[t:precedence(.) lt t:precedence(..)] |
                        op:*/*[t:precedence(.) eq t:precedence(..)][preceding-sibling::* or count(../*) eq 1] |
-                       t:method/*[1][t:precedence(.) lt 8] |
+                       (t:method | t:field)/*[1][t:precedence(.) lt 8] |
                        t:call/*[1][not(self::t:variable)] |
                        t:content/*[self::op:* or self::t:function or self::t:length or self::t:literal]
                                   [t:precedence(.) lt 8]"

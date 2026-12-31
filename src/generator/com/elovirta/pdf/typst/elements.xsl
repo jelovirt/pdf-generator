@@ -204,7 +204,9 @@
     </xsl:apply-templates>
     <t:show>
       <t:selector>
-        <t:variable name="footnote.entry"/>
+        <t:field name="entry">
+          <t:variable name="footnote"/>
+        </t:field>
       </t:selector>
       <t:set>
         <std:text>
@@ -237,7 +239,9 @@
         <xsl:with-param name="test" as="element()">
           <op:eq>
             <std:type>
-              <t:variable name="it.dest"/>
+              <t:field name="dest">
+                <t:variable name="it"/>
+              </t:field>
             </std:type>
             <t:variable name="location"/>
           </op:eq>
@@ -263,7 +267,9 @@
         <xsl:with-param name="test" as="element()">
           <op:eq>
             <std:type>
-              <t:variable name="it.dest"/>
+              <t:field name="dest">
+                <t:variable name="it"/>
+              </t:field>
             </std:type>
             <t:variable name="str"/>
           </op:eq>
@@ -283,14 +289,20 @@
           <op:and>
             <op:eq>
               <std:type>
-                <t:variable name="it.dest"/>
+                <t:field name="dest">
+                  <t:variable name="it"/>
+                </t:field>
               </std:type>
               <t:variable name="str"/>
             </op:eq>
             <op:ne>
-              <t:variable name="it.body"/>
+              <t:field name="body">
+                <t:variable name="it"/>
+              </t:field>
               <t:content>
-                <t:variable name="it.dest"/>
+                <t:field name="dest">
+                  <t:variable name="it"/>
+                </t:field>
               </t:content>
             </op:ne>
           </op:and>
@@ -299,7 +311,9 @@
           <t:content>
             <t:variable name="it"/>
             <xsl:text> (</xsl:text>
-            <t:variable name="it.dest"/>
+            <t:field name="dest">
+              <t:variable name="it"/>
+            </t:field>
             <xsl:text>)</xsl:text>
           </t:content>
         </xsl:with-param>
@@ -458,7 +472,9 @@
     </t:set>
     <t:show>
       <t:selector>
-        <t:variable name="table.cell"/>
+        <t:field name="cell">
+          <t:variable name="table"/>
+        </t:field>
       </t:selector>
       <t:set>
         <std:text>
@@ -540,7 +556,9 @@
             <t:params>
               <t:param name="it"/>
             </t:params>
-            <t:variable name="it.body"/>
+            <t:field name="body">
+              <t:variable name="it"/>
+            </t:field>
           </t:function>
         </t:show>
       </xsl:when>

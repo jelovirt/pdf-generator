@@ -142,7 +142,7 @@
                 </xsl:call-template>
               </xsl:when>
               <xsl:otherwise>
-                <t:variable name="{if ($area eq 'header') then 'fields.title' else 'fields.folio'}"/>
+                <xsl:sequence select="$running-fields(if ($area eq 'header') then 'title' else 'folio')"/>
               </xsl:otherwise>
             </xsl:choose>
           </xsl:with-param>
@@ -236,7 +236,7 @@
       <t:arg name="{$area}">
         <t:context>
           <t:code-block>
-            <xsl:if test="($odd, $even)//t:variable[starts-with(@name, 'fields.')]">
+            <xsl:if test="($odd, $even)//t:field/t:variable[@name = 'fields']">
               <t:let name="fields">
                 <tpl:running-fields/>
               </t:let>

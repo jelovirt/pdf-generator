@@ -121,7 +121,7 @@
   <!-- Convert the content of a header, a label, or a separator to an expression. -->
   <xsl:template name="content" as="element()">
     <xsl:param name="content" as="array(*)"/>
-    <xsl:param name="fields" select="map{}" as="map(xs:string, xs:string)"/>
+    <xsl:param name="fields" select="map{}" as="map(xs:string, element())"/>
     <xsl:variable name="parts" as="element()*">
       <xsl:for-each select="$content?*">
         <xsl:choose>
@@ -129,7 +129,7 @@
             <t:string>{.?value}</t:string>
           </xsl:when>
           <xsl:when test=".?kind eq 'field' and map:contains($fields, .?value)">
-            <t:variable name="{$fields(.?value)}"/>
+            <xsl:sequence select="$fields(.?value)"/>
           </xsl:when>
           <xsl:otherwise>
             <xsl:message>Content {.?kind} '{.?value}' is not supported</xsl:message>
@@ -154,12 +154,16 @@
   </xsl:template>
 
   <!-- Names of the fields in a theme, and the variables in a header or a footer that have the values. -->
-  <xsl:variable name="running-fields" as="map(xs:string, xs:string)">
+  <xsl:variable name="running-fields" as="map(xs:string, element())">
     <xsl:map>
       <xsl:for-each select="'title', 'chapter', 'chapter-title', 'chapter-number', 'appendix', 'appendix-title',
                             'appendix-number', 'part', 'part-title', 'part-number', 'chapter-or-part-or-appendix',
                             'folio', 'page-number', 'page-count', 'folio-with-total', 'year'">
-        <xsl:map-entry key="." select="'fields.' || ."/>
+        <xsl:map-entry key=".">
+          <t:field name="{.}">
+            <t:variable name="fields"/>
+          </t:field>
+        </xsl:map-entry>
       </xsl:for-each>
     </xsl:map>
   </xsl:variable>
@@ -313,13 +317,19 @@
             <xsl:call-template name="chapter-label">
               <xsl:with-param name="numbered" as="element()">
                 <t:content>
-                  <t:variable name="it.label"/>
+                  <t:field name="label">
+                    <t:variable name="it"/>
+                  </t:field>
                   <xsl:text> </xsl:text>
-                  <t:variable name="it.title"/>
+                  <t:field name="title">
+                    <t:variable name="it"/>
+                  </t:field>
                 </t:content>
               </xsl:with-param>
               <xsl:with-param name="unnumbered" as="element()">
-                <t:variable name="it.title"/>
+                <t:field name="title">
+                  <t:variable name="it"/>
+                </t:field>
               </xsl:with-param>
               <xsl:with-param name="default" as="element()">
                 <tpl:chapter-title>
@@ -332,7 +342,9 @@
             <xsl:call-template name="chapter-label">
               <xsl:with-param name="numbered" as="element()">
                 <t:content>
-                  <t:variable name="it.label"/>
+                  <t:field name="label">
+                    <t:variable name="it"/>
+                  </t:field>
                   <xsl:text> </xsl:text>
                 </t:content>
               </xsl:with-param>

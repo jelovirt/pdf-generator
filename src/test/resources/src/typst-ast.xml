@@ -19,7 +19,7 @@ c</t:string></t:let>
     </t:let>
   </t:group>
   <t:group>
-    <t:let name="no-parameters"><t:params/><t:content><t:variable name="it"/> (<t:variable name="it.dest"/>)</t:content></t:let>
+    <t:let name="no-parameters"><t:params/><t:content><t:variable name="it"/> (<t:field name="dest"><t:variable name="it"/></t:field>)</t:content></t:let>
     <t:let name="parameters">
       <t:params>
         <t:param name="title"><t:content/></t:param>
@@ -61,7 +61,7 @@ c</t:string></t:let>
   </t:group>
   <t:group>
     <t:show><t:selector><t:label name="dita:note"/></t:selector><t:variable name="underline"/></t:show>
-    <t:show><t:selector><t:variable name="figure.caption"/></t:selector><t:set><std:par><t:arg name="leading"><t:length>1em</t:length></t:arg></std:par></t:set></t:show>
+    <t:show><t:selector><t:field name="caption"><t:variable name="figure"/></t:field></t:selector><t:set><std:par><t:arg name="leading"><t:length>1em</t:length></t:arg></std:par></t:set></t:show>
     <t:show>
       <t:selector><std:figure method="where"><t:arg name="kind"><t:variable name="table"/></t:arg></std:figure></t:selector>
       <t:function>

@@ -149,7 +149,9 @@
             <t:if inline="true">
               <t:test>
                 <op:eq>
-                  <t:variable name="it.title"/>
+                  <t:field name="title">
+                    <t:variable name="it"/>
+                  </t:field>
                   <t:literal>none</t:literal>
                 </op:eq>
               </t:test>
@@ -162,7 +164,9 @@
             <xsl:if test="$has-toc-styles">
               <t:show>
                 <t:selector>
-                  <t:variable name="outline.entry"/>
+                  <t:field name="entry">
+                    <t:variable name="outline"/>
+                  </t:field>
                 </t:selector>
                 <tpl:toc-entry method="with">
                   <t:variable name="toc-styles"/>
@@ -229,7 +233,9 @@
                 <xsl:if test="$has-layout-styles">
                   <t:show>
                     <t:selector>
-                      <t:variable name="outline.entry"/>
+                      <t:field name="entry">
+                        <t:variable name="outline"/>
+                      </t:field>
                     </t:selector>
                     <tpl:toc-entry method="with">
                       <t:method name="at">
