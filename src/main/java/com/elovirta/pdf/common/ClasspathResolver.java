@@ -1,4 +1,4 @@
-package com.elovirta.pdf.ant;
+package com.elovirta.pdf.common;
 
 import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
@@ -7,7 +7,10 @@ import javax.xml.transform.stream.StreamSource;
 import java.io.InputStream;
 import java.net.URI;
 
-class ClasspathResolver implements URIResolver {
+/**
+ * Resolves <code>classpath:</code> URIs, so that stylesheets can be read from the plug-in JAR file.
+ */
+public class ClasspathResolver implements URIResolver {
     private static final String CLASSPATH_SCHEME = "classpath";
 
     @Override

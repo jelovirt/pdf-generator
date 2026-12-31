@@ -3,7 +3,7 @@
   xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:x="x"
   exclude-result-prefixes="xs x" version="3.0">
 
-  <xsl:import href="utils.xsl"/>
+  <xsl:import href="properties.xsl"/>
 
   <xsl:output method="json"/>
 
