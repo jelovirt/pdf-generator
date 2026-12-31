@@ -13,8 +13,8 @@ c</t:string></t:let>
     <t:let name="empty-dictionary"><t:dictionary/></t:let>
     <t:let name="lines">
       <t:dictionary break="true">
-        <t:arg name="a"><t:array break="true"><t:literal>1</t:literal></t:array></t:arg>
-        <t:arg name="b"><t:dictionary/></t:arg>
+        <t:entry key="a"><t:array break="true"><t:literal>1</t:literal></t:array></t:entry>
+        <t:entry key="b"><t:dictionary/></t:entry>
       </t:dictionary>
     </t:let>
   </t:group>
@@ -64,7 +64,7 @@ for i in range(3) {
       <t:function>
         <t:params><t:param name="type"/></t:params>
         <t:method name="at">
-          <t:dictionary><t:arg name="tip"><t:color>#fff</t:color></t:arg></t:dictionary>
+          <t:dictionary><t:entry key="tip"><t:color>#fff</t:color></t:entry></t:dictionary>
           <t:variable name="type"/>
           <t:arg name="default"><t:literal>none</t:literal></t:arg>
         </t:method>

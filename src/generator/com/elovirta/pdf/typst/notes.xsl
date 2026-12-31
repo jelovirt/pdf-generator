@@ -48,12 +48,12 @@
   <!-- Function that gets a note type, and returns a value. The result is empty if no type has one. -->
   <xsl:template name="by-note-type" as="element(t:function)?">
     <!-- Values of note types. -->
-    <xsl:param name="types" as="element(t:arg)*"/>
+    <xsl:param name="types" as="element(t:entry)*"/>
     <!-- Value of the types that have no value of their own. -->
     <xsl:param name="common" as="element()?"/>
     <!-- Value if there is no common value. -->
     <xsl:param name="default" as="element()"/>
-    <xsl:variable name="distinct" select="$types[*][not(deep-equal(*, $common))]" as="element(t:arg)*"/>
+    <xsl:variable name="distinct" select="$types[*][not(deep-equal(*, $common))]" as="element(t:entry)*"/>
     <xsl:if test="exists(($distinct, $common))">
       <t:function>
         <t:params>
@@ -84,11 +84,11 @@
       <xsl:where-populated>
         <t:arg name="color">
           <xsl:call-template name="by-note-type">
-            <xsl:with-param name="types" as="element(t:arg)*">
+            <xsl:with-param name="types" as="element(t:entry)*">
               <xsl:for-each select="$note-types">
-                <t:arg name="{.}">
+                <t:entry key="{.}">
                   <xsl:apply-templates select="t:properties('style-note-' || . || '-label')/@color" mode="color"/>
-                </t:arg>
+                </t:entry>
               </xsl:for-each>
             </xsl:with-param>
             <xsl:with-param name="common" as="element()?">
@@ -103,11 +103,11 @@
         </t:arg>
         <t:arg name="fill">
           <xsl:call-template name="by-note-type">
-            <xsl:with-param name="types" as="element(t:arg)*">
+            <xsl:with-param name="types" as="element(t:entry)*">
               <xsl:for-each select="$note-types">
-                <t:arg name="{.}">
+                <t:entry key="{.}">
                   <xsl:apply-templates select="t:properties('style-note-' || .)/@background-color" mode="color"/>
-                </t:arg>
+                </t:entry>
               </xsl:for-each>
             </xsl:with-param>
             <xsl:with-param name="common" as="element()?">
@@ -120,11 +120,11 @@
         </t:arg>
         <t:arg name="stroke">
           <xsl:call-template name="by-note-type">
-            <xsl:with-param name="types" as="element(t:arg)*">
+            <xsl:with-param name="types" as="element(t:entry)*">
               <xsl:for-each select="$note-types">
-                <t:arg name="{.}">
+                <t:entry key="{.}">
                   <xsl:apply-templates select="t:properties('style-note-' || .)" mode="stroke"/>
-                </t:arg>
+                </t:entry>
               </xsl:for-each>
             </xsl:with-param>
             <xsl:with-param name="common" as="element()?">
@@ -132,14 +132,14 @@
             </xsl:with-param>
             <xsl:with-param name="default" as="element()">
               <t:dictionary>
-                <t:arg name="left">
+                <t:entry key="left">
                   <op:add>
                     <t:length>2pt</t:length>
                     <tpl:note-color>
                       <t:variable name="type"/>
                     </tpl:note-color>
                   </op:add>
-                </t:arg>
+                </t:entry>
               </t:dictionary>
             </xsl:with-param>
           </xsl:call-template>

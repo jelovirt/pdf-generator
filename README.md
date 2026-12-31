@@ -66,7 +66,7 @@ As in PDF2 output, the font of the `body` style doesn't apply to titles, caption
 The generator works in three steps:
 
 1. `template.xsl`, and the stylesheets that it includes, convert the theme to a syntax tree of Typst code: XML elements for syntax, operators, and function calls. The templates write these elements directly, and don't need to check that the theme sets each value.
-2. `simplify.xsl` removes arguments without a value, and rules without arguments.
+2. `simplify.xsl` removes arguments and dictionary entries without a value, and rules without arguments.
 3. `ast2typ.xsl` converts the tree to Typst code, and describes the elements.
 
 The elements of the tree are in four namespaces:

@@ -132,6 +132,13 @@
     </xsl:for-each>
   </xsl:template>
 
+  <!-- Convert an argument to a dictionary entry, for styles that Typst code spreads into the arguments of a call. -->
+  <xsl:template match="t:arg" mode="entry" as="element(t:entry)">
+    <t:entry key="{@name}">
+      <xsl:sequence select="*"/>
+    </t:entry>
+  </xsl:template>
+
   <!-- Apply text properties to an expression. -->
   <xsl:template match="style" mode="styled" as="element()">
     <xsl:param name="expression" as="element()"/>

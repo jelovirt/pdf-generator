@@ -64,6 +64,14 @@ public class TypstGeneratorTest {
         assertEquals("XTDE0555", e.getErrorCode().getLocalName());
     }
 
+    @Test
+    public void serializeSyntaxTree_argumentInDictionary() {
+        final SaxonApiException e = assertThrows(SaxonApiException.class,
+                () -> serialize("src/typst-ast-dictionary-arg.xml"));
+
+        assertEquals("XTDE0555", e.getErrorCode().getLocalName());
+    }
+
     private String serialize(final String tree)
             throws URISyntaxException, SaxonApiException, TransformerException {
         final XdmNode document = processor.newDocumentBuilder().build(new StreamSource(resource(tree)));

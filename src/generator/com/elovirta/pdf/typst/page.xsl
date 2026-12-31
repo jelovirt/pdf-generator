@@ -76,9 +76,9 @@
         <xsl:when test="$has-mirrored-margins">
           <t:dictionary>
             <xsl:for-each select="'top', 'bottom', 'inside', 'outside'">
-              <t:arg name="{.}">
+              <t:entry key="{.}">
                 <t:length>{t:format-length($margins(.))}</t:length>
-              </t:arg>
+              </t:entry>
             </xsl:for-each>
           </t:dictionary>
         </xsl:when>
@@ -87,13 +87,13 @@
         </xsl:when>
         <xsl:otherwise>
           <t:dictionary>
-            <t:arg name="top">
+            <t:entry key="top">
               <t:length>{t:format-length($margins ?top)}</t:length>
-            </t:arg>
-            <t:arg name="bottom">
+            </t:entry>
+            <t:entry key="bottom">
               <t:length>{t:format-length($margins ?bottom)}</t:length>
-            </t:arg>
-            <t:arg name="left">
+            </t:entry>
+            <t:entry key="left">
               <op:add>
                 <xsl:if test="not($with-indent and t:is-zero($margins ?inside))">
                   <t:length>{t:format-length($margins ?inside)}</t:length>
@@ -102,10 +102,10 @@
                   <t:variable name="body-indent"/>
                 </xsl:if>
               </op:add>
-            </t:arg>
-            <t:arg name="right">
+            </t:entry>
+            <t:entry key="right">
               <t:length>{t:format-length($margins ?outside)}</t:length>
-            </t:arg>
+            </t:entry>
           </t:dictionary>
         </xsl:otherwise>
       </xsl:choose>
@@ -325,12 +325,12 @@
         <xsl:for-each select="t:length-value($body/@text-indent)[not(t:is-zero(.))]">
           <t:arg name="first-line-indent">
             <t:dictionary>
-              <t:arg name="amount">
+              <t:entry key="amount">
                 <t:length>{t:format-length(.)}</t:length>
-              </t:arg>
-              <t:arg name="all">
+              </t:entry>
+              <t:entry key="all">
                 <t:literal>true</t:literal>
-              </t:arg>
+              </t:entry>
             </t:dictionary>
           </t:arg>
         </xsl:for-each>

@@ -22,20 +22,23 @@
     </xsl:variable>
     <t:dictionary break="true">
       <xsl:for-each select="$chapter-kinds[exists(t:style($prefix || '-' || .)/@*)]">
-        <t:arg name="{.}">
+        <t:entry key="{.}">
           <xsl:apply-templates select="t:style($prefix || '-' || .)" mode="toc-style"/>
-        </t:arg>
+        </t:entry>
       </xsl:for-each>
       <xsl:if test="exists($topics/*)">
-        <t:arg name="topics">
+        <t:entry key="topics">
           <xsl:sequence select="$topics"/>
-        </t:arg>
+        </t:entry>
       </xsl:if>
     </t:dictionary>
   </xsl:template>
 
   <xsl:template match="style" mode="toc-style" as="element(t:dictionary)">
-    <xsl:variable name="spacing" as="element(style)">
+    <xsl:variable name="text" as="element(t:arg)*">
+      <xsl:apply-templates select="." mode="text"/>
+    </xsl:variable>
+    <xsl:variable name="spacing-style" as="element(style)">
       <style>
         <xsl:if test="@space-before">
           <xsl:attribute name="space-after" select="'0pt'"/>
@@ -43,31 +46,34 @@
         <xsl:sequence select="@space-before, @space-after"/>
       </style>
     </xsl:variable>
+    <xsl:variable name="spacing" as="element(t:arg)*">
+      <xsl:apply-templates select="$spacing-style" mode="spacing"/>
+    </xsl:variable>
     <xsl:variable name="style" as="element(t:dictionary)">
       <t:dictionary>
-        <t:arg name="text">
+        <t:entry key="text">
           <xsl:where-populated>
             <t:dictionary>
-              <xsl:apply-templates select="." mode="text"/>
+              <xsl:apply-templates select="$text" mode="entry"/>
             </t:dictionary>
           </xsl:where-populated>
-        </t:arg>
-        <t:arg name="block">
+        </t:entry>
+        <t:entry key="block">
           <xsl:where-populated>
             <t:dictionary>
-              <xsl:apply-templates select="$spacing" mode="spacing"/>
+              <xsl:apply-templates select="$spacing" mode="entry"/>
               <xsl:if test="@keep-with-next = 'always'">
-                <t:arg name="sticky">
+                <t:entry key="sticky">
                   <t:literal>true</t:literal>
-                </t:arg>
+                </t:entry>
               </xsl:if>
             </t:dictionary>
           </xsl:where-populated>
-        </t:arg>
+        </t:entry>
         <xsl:for-each select="t:length-value(@start-indent) ! t:subtract(., $body-indent)[not(t:is-zero(.))]">
-          <t:arg name="indent">
+          <t:entry key="indent">
             <t:length>{t:format-length(.)}</t:length>
-          </t:arg>
+          </t:entry>
         </xsl:for-each>
       </t:dictionary>
     </xsl:variable>
@@ -85,13 +91,13 @@
   <xsl:variable name="layout-kinds" as="xs:string*"
                 select="$chapter-kinds[$theme(. || '-layout') = 'MINITOC']
                                       [not($theme('style-' || . || '-toc') = false())]"/>
-  <xsl:variable name="layout-styles" as="element(t:arg)*">
+  <xsl:variable name="layout-styles" as="element(t:entry)*">
     <xsl:for-each select="$layout-kinds">
-      <t:arg name="{.}">
+      <t:entry key="{.}">
         <xsl:call-template name="toc-style-dictionary">
           <xsl:with-param name="prefix" select=". || '-toc'"/>
         </xsl:call-template>
-      </t:arg>
+      </t:entry>
     </xsl:for-each>
   </xsl:variable>
   <xsl:variable name="has-layout-styles" select="exists($layout-styles/t:dictionary/*)" as="xs:boolean"/>
@@ -193,9 +199,9 @@
                 <xsl:for-each select="$layout-kinds">
                   <xsl:variable name="maximum" as="xs:integer"
                                 select="($theme('style-' || . || '-toc-maximum-level') ! xs:integer(.), 5)[1]"/>
-                  <t:arg name="{.}">
+                  <t:entry key="{.}">
                     <t:literal>{min(($maximum + 1, 6))}</t:literal>
-                  </t:arg>
+                  </t:entry>
                 </xsl:for-each>
               </t:dictionary>
             </t:let>

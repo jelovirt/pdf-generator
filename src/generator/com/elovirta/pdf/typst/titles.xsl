@@ -28,19 +28,25 @@
     <xsl:variable name="box" as="element(t:arg)*">
       <xsl:apply-templates select="t:with-descender($without-zero-padding)" mode="box"/>
     </xsl:variable>
+    <xsl:variable name="text" as="element(t:arg)*">
+      <xsl:apply-templates select="." mode="text">
+        <xsl:with-param name="parent-size" select="$body-size" tunnel="yes"/>
+      </xsl:apply-templates>
+    </xsl:variable>
+    <xsl:variable name="spacing" as="element(t:arg)*">
+      <xsl:apply-templates select="." mode="spacing"/>
+    </xsl:variable>
     <xsl:variable name="style" as="element(t:dictionary)">
       <t:dictionary>
-        <t:arg name="text">
+        <t:entry key="text">
           <xsl:where-populated>
             <t:dictionary>
-              <xsl:apply-templates select="." mode="text">
-                <xsl:with-param name="parent-size" select="$body-size" tunnel="yes"/>
-              </xsl:apply-templates>
+              <xsl:apply-templates select="$text" mode="entry"/>
             </t:dictionary>
           </xsl:where-populated>
-        </t:arg>
+        </t:entry>
         <xsl:if test="exists(t:text-functions(.))">
-          <t:arg name="draw">
+          <t:entry key="draw">
             <t:function>
               <t:params>
                 <t:param name="it"/>
@@ -51,29 +57,29 @@
                 </xsl:with-param>
               </xsl:apply-templates>
             </t:function>
-          </t:arg>
+          </t:entry>
         </xsl:if>
-        <t:arg name="align">
+        <t:entry key="align">
           <xsl:apply-templates select="@text-align" mode="alignment"/>
-        </t:arg>
-        <t:arg name="space">
+        </t:entry>
+        <t:entry key="space">
           <xsl:where-populated>
             <t:dictionary>
-              <xsl:apply-templates select="." mode="spacing"/>
+              <xsl:apply-templates select="$spacing" mode="entry"/>
             </t:dictionary>
           </xsl:where-populated>
-        </t:arg>
-        <t:arg name="block">
+        </t:entry>
+        <t:entry key="block">
           <xsl:where-populated>
             <t:dictionary>
-              <xsl:sequence select="$box[not(@name = 'stroke' and t:literal)]"/>
+              <xsl:apply-templates select="$box[not(@name = 'stroke' and t:literal)]" mode="entry"/>
             </t:dictionary>
           </xsl:where-populated>
-        </t:arg>
+        </t:entry>
         <xsl:for-each select="$indent ! t:subtract(., $body-indent)[not(t:is-zero(.))]">
-          <t:arg name="indent">
+          <t:entry key="indent">
             <t:length>{t:format-length(.)}</t:length>
-          </t:arg>
+          </t:entry>
         </xsl:for-each>
       </t:dictionary>
     </xsl:variable>
@@ -125,17 +131,17 @@
               <xsl:variable name="title-style" as="element(t:dictionary)">
                 <xsl:apply-templates select="$style" mode="title-style"/>
               </xsl:variable>
-              <t:arg name="{.}">
+              <t:entry key="{.}">
                 <xsl:sequence select="$title-style[*]"/>
-              </t:arg>
+              </t:entry>
             </xsl:for-each>
-            <t:arg name="topics">
+            <t:entry key="topics">
               <xsl:call-template name="level-styles">
                 <xsl:with-param name="styles" as="element(t:dictionary)+">
                   <xsl:apply-templates select="$first-topic-style, tail($topic-styles) ! t:style(.)" mode="topic-title-style"/>
                 </xsl:with-param>
               </xsl:call-template>
-            </t:arg>
+            </t:entry>
           </t:dictionary>
         </t:let>
       </t:group>
@@ -253,14 +259,14 @@
     <xsl:param name="numbered" as="element()"/>
     <xsl:param name="unnumbered" as="element()"/>
     <xsl:param name="default" as="element()"/>
-    <xsl:variable name="values" as="element(t:arg)+">
+    <xsl:variable name="values" as="element(t:entry)+">
       <xsl:for-each select="$chapter-kinds">
         <xsl:variable name="numbering" select="$theme('style-' || . || '-title-numbering')" as="item()?"/>
-        <t:arg name="{.}">
+        <t:entry key="{.}">
           <xsl:sequence select="if (empty($numbering)) then $default
                                 else if (boolean($numbering)) then $numbered
                                 else $unnumbered"/>
-        </t:arg>
+        </t:entry>
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="some $value in $values satisfies not(deep-equal($value/*, $default))">

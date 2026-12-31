@@ -520,7 +520,7 @@
             <xsl:apply-templates select="t:style('table-header')/@background-color" mode="color"/>
           </t:arg>
           <t:arg name="border">
-            <xsl:sequence select="$border[not(self::t:literal or t:arg[1]/@name = 'top')]"/>
+            <xsl:sequence select="$border[not(self::t:literal or t:entry[1]/@key = 'top')]"/>
           </t:arg>
         </tpl:dita-table>
       </t:let>

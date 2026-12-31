@@ -6,12 +6,12 @@
 
   <!--
     Simplifies a syntax tree. The templates that build the tree don't check if the theme sets a value, so the tree can
-    have arguments without a value, and rules without arguments. This mode removes them.
+    have arguments and dictionary entries without a value, and rules without arguments. This mode removes them.
   -->
 
   <xsl:mode name="simplify" on-no-match="shallow-copy"/>
 
-  <xsl:template match="t:arg | t:set | t:set/* | *[@method = 'with']" mode="simplify">
+  <xsl:template match="t:arg | t:entry | t:set | t:set/* | *[@method = 'with']" mode="simplify">
     <xsl:where-populated>
       <xsl:next-match/>
     </xsl:where-populated>

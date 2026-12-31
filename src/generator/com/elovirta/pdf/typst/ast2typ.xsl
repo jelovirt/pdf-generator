@@ -19,10 +19,11 @@
     - selector: Selector of a show rule.
     - string, length, color, literal, content: Values.
     - variable: Reference to a variable or to a function, without a call. The name can have fields, such as "it.dest".
-    - array, dictionary: Collections. The entries of a dictionary are arg elements.
+    - array, dictionary: Collections. The children of a dictionary are entry elements.
+    - entry: Value of the key @key in a dictionary.
     - function, context: Function without a name, and context expression.
     - method: Call of the method @name of the first child.
-    - arg: Named argument.
+    - arg: Named argument of a call.
     - label: Label, such as <dita:note>.
 
     Operators, in the namespace http://com.elovirta.pdf/typst/operator (op):
@@ -189,7 +190,12 @@
     <xsl:text>(:)</xsl:text>
   </xsl:template>
 
-  <xsl:template match="t:arg" mode="typst">
+  <xsl:template match="t:dictionary/t:entry" mode="typst">
+    <xsl:text>{@key}: </xsl:text>
+    <xsl:apply-templates select="*" mode="#current"/>
+  </xsl:template>
+
+  <xsl:template match="t:arg[not(parent::t:dictionary)]" mode="typst">
     <xsl:text>{@name}: </xsl:text>
     <xsl:apply-templates select="*" mode="#current"/>
   </xsl:template>

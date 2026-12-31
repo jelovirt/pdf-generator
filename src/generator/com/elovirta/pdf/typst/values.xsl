@@ -468,7 +468,7 @@
   <!-- Stroke of the borders. The result is none if the style removes them, and empty if it doesn't set them. -->
   <xsl:template match="style" mode="stroke" as="element()?">
     <xsl:variable name="style" select="." as="element(style)"/>
-    <xsl:variable name="strokes" as="element(t:arg)*">
+    <xsl:variable name="strokes" as="element(t:entry)*">
       <xsl:for-each select="'before', 'after', 'start', 'end'">
         <xsl:variable name="border" select="'border-' || ." as="xs:string"/>
         <xsl:variable name="line" select="$style/@*[name() = $border || '-style'][not(. = ('', 'none', 'hidden'))]"
@@ -486,19 +486,19 @@
           </xsl:on-empty>
         </xsl:variable>
         <xsl:if test="$line">
-          <t:arg name="{$t:sides(.)}">
+          <t:entry key="{$t:sides(.)}">
             <xsl:choose>
               <xsl:when test="$line = ('dotted', 'dashed')">
                 <t:dictionary>
-                  <t:arg name="paint">
+                  <t:entry key="paint">
                     <xsl:sequence select="$paint"/>
-                  </t:arg>
-                  <t:arg name="thickness">
+                  </t:entry>
+                  <t:entry key="thickness">
                     <xsl:sequence select="$width"/>
-                  </t:arg>
-                  <t:arg name="dash">
+                  </t:entry>
+                  <t:entry key="dash">
                     <t:string>{$line}</t:string>
-                  </t:arg>
+                  </t:entry>
                 </t:dictionary>
               </xsl:when>
               <xsl:otherwise>
@@ -507,7 +507,7 @@
                 </op:add>
               </xsl:otherwise>
             </xsl:choose>
-          </t:arg>
+          </t:entry>
         </xsl:if>
       </xsl:for-each>
     </xsl:variable>
@@ -522,13 +522,13 @@
   <xsl:template match="style" mode="inset" as="element()?">
     <xsl:variable name="style" select="." as="element(style)"/>
     <xsl:call-template name="t:merge-sides">
-      <xsl:with-param name="sides" as="element(t:arg)*">
+      <xsl:with-param name="sides" as="element(t:entry)*">
         <xsl:for-each select="'before', 'after', 'start', 'end'">
           <xsl:variable name="side" select="$t:sides(.)" as="xs:string"/>
           <xsl:for-each select="t:padding($style, .)">
-            <t:arg name="{$side}">
+            <t:entry key="{$side}">
               <t:length>{t:format-length(.)}</t:length>
-            </t:arg>
+            </t:entry>
           </xsl:for-each>
         </xsl:for-each>
       </xsl:with-param>
@@ -537,7 +537,7 @@
 
   <!-- Merge values of the four sides: a value if all sides have the same, or else a dictionary. -->
   <xsl:template name="t:merge-sides" as="element()?">
-    <xsl:param name="sides" as="element(t:arg)*"/>
+    <xsl:param name="sides" as="element(t:entry)*"/>
     <xsl:choose>
       <xsl:when test="count($sides) eq 4 and (every $side in $sides satisfies deep-equal($side/*, $sides[1]/*))">
         <xsl:sequence select="$sides[1]/*"/>
