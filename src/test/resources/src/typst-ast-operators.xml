@@ -24,7 +24,8 @@
     <op:divide-assign><t:variable name="a"/><t:variable name="b"/></op:divide-assign>
   </t:group>
   <t:group>
-    <op:add><t:variable name="a"/><t:variable name="b"/><t:variable name="c"/></op:add>
+    <op:add><op:add><t:variable name="a"/><t:variable name="b"/></op:add><t:variable name="c"/></op:add>
+    <op:add><t:variable name="a"/><op:add><t:variable name="b"/><t:variable name="c"/></op:add></op:add>
     <op:negate><op:add><t:variable name="a"/><t:variable name="b"/></op:add></op:negate>
     <op:negate><op:negate><t:variable name="a"/></op:negate></op:negate>
     <op:add><op:negate><t:variable name="a"/></op:negate><t:variable name="b"/></op:add>

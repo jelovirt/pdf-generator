@@ -69,6 +69,7 @@ public class TypstGeneratorTest {
             "typst-ast-unknown,XTDE0555",
             "typst-ast-dictionary-arg,XTDE0555",
             "typst-ast-operand-count,operand-count",
+            "typst-ast-three-operands,operand-count",
             "typst-ast-unknown-operator,unknown-operator"
     })
     public void serializeSyntaxTree_invalid(final String name, final String errorCode) {

@@ -119,10 +119,10 @@
   </xsl:function>
 
   <!-- Convert the content of a header, a label, or a separator to an expression. -->
-  <xsl:template name="content" as="element(op:add)">
+  <xsl:template name="content" as="element()">
     <xsl:param name="content" as="array(*)"/>
     <xsl:param name="fields" select="map{}" as="map(xs:string, xs:string)"/>
-    <op:add>
+    <xsl:variable name="parts" as="element()*">
       <xsl:for-each select="$content?*">
         <xsl:choose>
           <xsl:when test=".?kind eq 'text'">
@@ -139,7 +139,18 @@
       <xsl:on-empty>
         <t:literal>none</t:literal>
       </xsl:on-empty>
-    </op:add>
+    </xsl:variable>
+    <xsl:iterate select="tail($parts)">
+      <xsl:param name="sum" select="head($parts)" as="element()"/>
+      <xsl:on-completion select="$sum"/>
+      <xsl:next-iteration>
+        <xsl:with-param name="sum" as="element()">
+          <op:add>
+            <xsl:sequence select="$sum, ."/>
+          </op:add>
+        </xsl:with-param>
+      </xsl:next-iteration>
+    </xsl:iterate>
   </xsl:template>
 
   <!-- Names of the fields in a theme, and the variables in a header or a footer that have the values. -->

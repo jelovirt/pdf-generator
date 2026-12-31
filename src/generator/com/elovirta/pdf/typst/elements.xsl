@@ -689,15 +689,17 @@
                   <xsl:apply-templates select="$label" mode="styled">
                     <xsl:with-param name="expression" as="element()">
                       <op:add>
-                        <t:variable name="before"/>
-                        <std:numbering>
-                          <t:variable name="format"/>
-                          <t:method name="last">
-                            <t:method name="pos">
-                              <t:variable name="numbers"/>
+                        <op:add>
+                          <t:variable name="before"/>
+                          <std:numbering>
+                            <t:variable name="format"/>
+                            <t:method name="last">
+                              <t:method name="pos">
+                                <t:variable name="numbers"/>
+                              </t:method>
                             </t:method>
-                          </t:method>
-                        </std:numbering>
+                          </std:numbering>
+                        </op:add>
                         <t:variable name="after"/>
                       </op:add>
                     </xsl:with-param>

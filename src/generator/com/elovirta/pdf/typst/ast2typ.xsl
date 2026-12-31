@@ -32,12 +32,14 @@
     - spread: Collection whose items are arguments of a call.
     - label: Label, such as <dita:note>.
 
-    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op). The children are the operands. The number
-    of operands must be correct. The operators are in the t:operators variable, and parentheses are added where needed.
+    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op). The children are the operands. The
+    operators are in the t:operators variable, and parentheses are added where needed.
 
-    - Unary: negate, plus, not.
-    - Binary, with two or more operands: add, subtract, multiply, divide, and, or.
-    - Binary: eq, ne, lt, le, gt, ge, in, not-in, assign, add-assign, subtract-assign, multiply-assign, divide-assign.
+    - One operand: negate, plus, not.
+    - Two operands: add, subtract, multiply, divide, eq, ne, lt, le, gt, ge, in, not-in, and, or, assign, add-assign,
+      subtract-assign, multiply-assign, divide-assign.
+
+    For more operands, nest the operators. Typst starts from the left, so a + b + c is an add of (a + b) and c.
 
     Function calls. The name of the element is the name of the function, and the children are the arguments. With
     @method, it is a call of a method of the function, such as "with".
@@ -260,16 +262,16 @@
   <!-- Operators -->
 
   <!--
-    All operators of Typst, with their precedence. An operator with a higher number applies first. Operands is the
-    number of operands: 1, 2, or 0 for two or more.
+    All operators of Typst, with their precedence and their number of operands. An operator with a higher precedence
+    applies first.
   -->
   <xsl:variable name="t:operators" as="map(xs:string, map(xs:string, item()))" select="map{
     'negate':          map{ 'symbol': '-',      'precedence': 7, 'operands': 1 },
     'plus':            map{ 'symbol': '+',      'precedence': 7, 'operands': 1 },
-    'multiply':        map{ 'symbol': '*',      'precedence': 6, 'operands': 0 },
-    'divide':          map{ 'symbol': '/',      'precedence': 6, 'operands': 0 },
-    'add':             map{ 'symbol': '+',      'precedence': 5, 'operands': 0 },
-    'subtract':        map{ 'symbol': '-',      'precedence': 5, 'operands': 0 },
+    'multiply':        map{ 'symbol': '*',      'precedence': 6, 'operands': 2 },
+    'divide':          map{ 'symbol': '/',      'precedence': 6, 'operands': 2 },
+    'add':             map{ 'symbol': '+',      'precedence': 5, 'operands': 2 },
+    'subtract':        map{ 'symbol': '-',      'precedence': 5, 'operands': 2 },
     'eq':              map{ 'symbol': '==',     'precedence': 4, 'operands': 2 },
     'ne':              map{ 'symbol': '!=',     'precedence': 4, 'operands': 2 },
     'lt':              map{ 'symbol': '&lt;',      'precedence': 4, 'operands': 2 },
@@ -279,8 +281,8 @@
     'in':              map{ 'symbol': 'in',     'precedence': 4, 'operands': 2 },
     'not-in':          map{ 'symbol': 'not in', 'precedence': 4, 'operands': 2 },
     'not':             map{ 'symbol': 'not ',   'precedence': 3, 'operands': 1 },
-    'and':             map{ 'symbol': 'and',    'precedence': 3, 'operands': 0 },
-    'or':              map{ 'symbol': 'or',     'precedence': 2, 'operands': 0 },
+    'and':             map{ 'symbol': 'and',    'precedence': 3, 'operands': 2 },
+    'or':              map{ 'symbol': 'or',     'precedence': 2, 'operands': 2 },
     'assign':          map{ 'symbol': '=',      'precedence': 1, 'operands': 2 },
     'add-assign':      map{ 'symbol': '+=',     'precedence': 1, 'operands': 2 },
     'subtract-assign': map{ 'symbol': '-=',     'precedence': 1, 'operands': 2 },
@@ -295,7 +297,7 @@
       <xsl:when test="empty($operator)">
         <xsl:sequence select="error(xs:QName('t:unknown-operator'), 'Unknown operator ' || name())"/>
       </xsl:when>
-      <xsl:when test="if ($operator ?operands eq 0) then $count lt 2 else $count ne $operator ?operands">
+      <xsl:when test="$count ne $operator ?operands">
         <xsl:sequence select="error(xs:QName('t:operand-count'), name() || ' can''t have ' || $count || ' operands')"/>
       </xsl:when>
       <xsl:when test="$count eq 1">
@@ -303,10 +305,9 @@
         <xsl:apply-templates select="*" mode="#current"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:for-each select="*">
-          <xsl:if test="position() ne 1"> {$operator ?symbol} </xsl:if>
-          <xsl:apply-templates select="." mode="#current"/>
-        </xsl:for-each>
+        <xsl:apply-templates select="*[1]" mode="#current"/>
+        <xsl:text> {$operator ?symbol} </xsl:text>
+        <xsl:apply-templates select="*[2]" mode="#current"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
