@@ -74,7 +74,7 @@ The elements of the tree are in four namespaces:
 | Prefix | Namespace | Elements |
 |---|---|---|
 | `t` | `http://com.elovirta.pdf/typst` | Syntax and values, such as `t:let`, `t:show`, and `t:length` |
-| `op` | `http://com.elovirta.pdf/typst/operator` | Operators: `op:add` |
+| `op` | `http://com.elovirta.pdf/typst/operator` | Operators, such as `op:add` and `op:eq` |
 | `std` | `http://com.elovirta.pdf/typst/std` | Calls of functions in the Typst standard library, such as `std:text` |
 | `tpl` | `http://com.elovirta.pdf/typst/template` | Calls of functions that `base.typ` or the generated template defines, such as `tpl:note` |
 
@@ -95,7 +95,7 @@ A function name without a call is `t:variable`. For example, this is `show figur
 </t:show>
 ```
 
-Functions that are the same in all templates are in `functions.xsl`, as Typst code.
+Functions that are the same in all templates are in `functions.xsl`. The tree has no elements for Typst code as text, so add an element to `ast2typ.xsl` if you need syntax that it doesn't have.
 
 The following aren't supported:
 

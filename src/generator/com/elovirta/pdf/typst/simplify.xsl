@@ -21,7 +21,7 @@
     <xsl:variable name="copy" as="element()">
       <xsl:next-match/>
     </xsl:variable>
-    <xsl:sequence select="$copy[* except (t:selector | t:params)]"/>
+    <xsl:sequence select="$copy[* except (t:selector | t:params | t:pattern)]"/>
   </xsl:template>
 
   <xsl:template match="t:group" mode="simplify">

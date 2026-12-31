@@ -3,6 +3,7 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
                 xmlns:std="http://com.elovirta.pdf/typst/std"
                 xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
@@ -171,7 +172,13 @@
             <t:param name="numbers" spread="true"/>
           </t:params>
           <t:code-block>
-            <t:verbatim>let number = topic-number(..numbers)</t:verbatim>
+            <t:let name="number">
+              <tpl:topic-number>
+                <t:spread>
+                  <t:variable name="numbers"/>
+                </t:spread>
+              </tpl:topic-number>
+            </t:let>
             <t:let name="levels">
               <t:array>
                 <xsl:for-each select="$numbered-levels">
@@ -179,7 +186,30 @@
                 </xsl:for-each>
               </t:array>
             </t:let>
-            <t:if test="number != none and levels.at(number.split(&quot;.&quot;).len() - 1, default: false)" inline="true">
+            <t:if inline="true">
+              <t:test>
+                <op:and>
+                  <op:ne>
+                    <t:variable name="number"/>
+                    <t:literal>none</t:literal>
+                  </op:ne>
+                  <t:method name="at">
+                    <t:variable name="levels"/>
+                    <op:subtract>
+                      <t:method name="len">
+                        <t:method name="split">
+                          <t:variable name="number"/>
+                          <t:string>.</t:string>
+                        </t:method>
+                      </t:method>
+                      <t:literal>1</t:literal>
+                    </op:subtract>
+                    <t:arg name="default">
+                      <t:literal>false</t:literal>
+                    </t:arg>
+                  </t:method>
+                </op:and>
+              </t:test>
               <t:then>
                 <t:variable name="number"/>
               </t:then>

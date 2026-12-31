@@ -3,6 +3,7 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
                 xmlns:std="http://com.elovirta.pdf/typst/std"
                 xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
@@ -145,7 +146,19 @@
           </t:params>
           <t:code-block>
             <t:comment>Lists of topics in a chapter have no title, and their own style</t:comment>
-            <t:verbatim>if it.title == none {{ return it }}</t:verbatim>
+            <t:if inline="true">
+              <t:test>
+                <op:eq>
+                  <t:variable name="it.title"/>
+                  <t:literal>none</t:literal>
+                </op:eq>
+              </t:test>
+              <t:then>
+                <t:return>
+                  <t:variable name="it"/>
+                </t:return>
+              </t:then>
+            </t:if>
             <xsl:if test="$has-toc-styles">
               <t:show>
                 <t:selector>
@@ -205,12 +218,52 @@
                 </xsl:for-each>
               </t:dictionary>
             </t:let>
-            <t:if test="kind in depths">
+            <t:if>
+              <t:test>
+                <op:in>
+                  <t:variable name="kind"/>
+                  <t:variable name="depths"/>
+                </op:in>
+              </t:test>
               <t:then>
                 <xsl:if test="$has-layout-styles">
-                  <t:verbatim>show outline.entry: toc-entry.with(chapter-toc-styles.at(kind))</t:verbatim>
+                  <t:show>
+                    <t:selector>
+                      <t:variable name="outline.entry"/>
+                    </t:selector>
+                    <tpl:toc-entry method="with">
+                      <t:method name="at">
+                        <t:variable name="chapter-toc-styles"/>
+                        <t:variable name="kind"/>
+                      </t:method>
+                    </tpl:toc-entry>
+                  </t:show>
                 </xsl:if>
-                <t:verbatim>block(above: 1em + leading, below: 1em + leading, topics-in-chapter(title: none, depth: depths.at(kind)))</t:verbatim>
+                <std:block>
+                  <t:arg name="above">
+                    <op:add>
+                      <t:length>1em</t:length>
+                      <t:variable name="leading"/>
+                    </op:add>
+                  </t:arg>
+                  <t:arg name="below">
+                    <op:add>
+                      <t:length>1em</t:length>
+                      <t:variable name="leading"/>
+                    </op:add>
+                  </t:arg>
+                  <tpl:topics-in-chapter>
+                    <t:arg name="title">
+                      <t:literal>none</t:literal>
+                    </t:arg>
+                    <t:arg name="depth">
+                      <t:method name="at">
+                        <t:variable name="depths"/>
+                        <t:variable name="kind"/>
+                      </t:method>
+                    </t:arg>
+                  </tpl:topics-in-chapter>
+                </std:block>
               </t:then>
             </t:if>
           </t:code-block>

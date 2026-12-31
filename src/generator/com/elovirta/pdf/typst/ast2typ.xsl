@@ -14,21 +14,27 @@
     Syntax, in the namespace http://com.elovirta.pdf/typst (t). Other elements in this namespace are an error.
 
     - document, group: Groups of statements, with an empty line between groups.
-    - import, comment, let, set, show, if, code-block, verbatim: Statements. The content of verbatim is Typst code.
+    - import, comment, let, set, show, if, return, code-block: Statements.
     - params, param: Parameters of a let or a function. With @spread, a parameter collects the other arguments.
+    - pattern: Variables that a let without @name assigns the items of a collection to.
     - selector: Selector of a show rule.
-    - string, length, color, literal, content: Values.
+    - test, then, else: Condition and branches of an if. The condition is an expression.
+    - string, length, color: Values.
+    - literal: none, auto, a boolean, or a number.
+    - content: Markup. Elements in it are expressions.
     - variable: Reference to a variable or to a function, without a call. The name can have fields, such as "it.dest".
     - array, dictionary: Collections. The children of a dictionary are entry elements.
     - entry: Value of the key @key in a dictionary.
     - function, context: Function without a name, and context expression.
-    - method: Call of the method @name of the first child.
+    - method: Call of the method @name of the first child. The other children are the arguments.
+    - call: Call of the function that the first child returns. The other children are the arguments.
     - arg: Named argument of a call.
+    - spread: Collection whose items are arguments of a call.
     - label: Label, such as <dita:note>.
 
-    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op):
+    Operators, in the namespace http://com.elovirta.pdf/typst/operator (op). The children are the operands.
 
-    - add: Values joined with the + operator.
+    - add, subtract, eq, ne, gt, in, and: The operators +, -, ==, !=, >, in, and and.
 
     Function calls. The name of the element is the name of the function, and the children are the arguments. With
     @method, it is a call of a method of the function, such as "with".
@@ -55,21 +61,11 @@
     <xsl:text>// {.}</xsl:text>
   </xsl:template>
 
-  <xsl:template match="t:verbatim" mode="typst">
-    <xsl:param name="indent" select="''" as="xs:string" tunnel="yes"/>
-    <xsl:for-each select="tokenize(replace(., '^\n|\n\s*$', ''), '\n')">
-      <xsl:if test="position() ne 1">
-        <xsl:text>&#xA;{$indent[current()]}</xsl:text>
-      </xsl:if>
-      <xsl:value-of select="."/>
-    </xsl:for-each>
-  </xsl:template>
-
   <xsl:template match="t:let" mode="typst">
     <xsl:text>let {@name}</xsl:text>
-    <xsl:apply-templates select="t:params" mode="#current"/>
+    <xsl:apply-templates select="t:pattern | t:params" mode="#current"/>
     <xsl:text> = </xsl:text>
-    <xsl:apply-templates select="* except t:params" mode="#current"/>
+    <xsl:apply-templates select="* except (t:pattern | t:params)" mode="#current"/>
   </xsl:template>
 
   <!-- Definitions at the top level are in markup, not in code. -->
@@ -78,7 +74,7 @@
     <xsl:next-match/>
   </xsl:template>
 
-  <xsl:template match="t:params" mode="typst">
+  <xsl:template match="t:params | t:pattern" mode="typst">
     <xsl:call-template name="t:list"/>
   </xsl:template>
 
@@ -108,12 +104,24 @@
   </xsl:template>
 
   <xsl:template match="t:if" mode="typst">
-    <xsl:text>if {@test} </xsl:text>
+    <xsl:text>if </xsl:text>
+    <xsl:apply-templates select="t:test/*" mode="#current"/>
+    <xsl:text> </xsl:text>
     <xsl:apply-templates select="t:then" mode="#current"/>
     <xsl:if test="t:else">
       <xsl:text> else </xsl:text>
       <xsl:apply-templates select="t:else" mode="#current"/>
     </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="t:return" mode="typst">
+    <xsl:text>return </xsl:text>
+    <xsl:apply-templates select="*" mode="#current"/>
+  </xsl:template>
+
+  <!-- Another condition: else if. -->
+  <xsl:template match="t:else[count(*) eq 1][t:if]" mode="typst" priority="2">
+    <xsl:apply-templates select="t:if" mode="#current"/>
   </xsl:template>
 
   <xsl:template match="t:code-block | t:then | t:else" mode="typst">
@@ -172,7 +180,18 @@
   </xsl:template>
 
   <xsl:template match="t:content" mode="typst">
-    <xsl:text>[{.}]</xsl:text>
+    <xsl:text>[</xsl:text>
+    <xsl:apply-templates mode="#current"/>
+    <xsl:text>]</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="t:content/text()" mode="typst">
+    <xsl:value-of select="."/>
+  </xsl:template>
+
+  <xsl:template match="t:content/*" mode="typst" priority="3">
+    <xsl:text>#</xsl:text>
+    <xsl:next-match/>
   </xsl:template>
 
   <xsl:template match="t:array | t:dictionary" mode="typst">
@@ -200,6 +219,11 @@
     <xsl:apply-templates select="*" mode="#current"/>
   </xsl:template>
 
+  <xsl:template match="t:spread" mode="typst">
+    <xsl:text>..</xsl:text>
+    <xsl:apply-templates select="*" mode="#current"/>
+  </xsl:template>
+
   <xsl:template match="t:function" mode="typst">
     <xsl:apply-templates select="t:params" mode="#current"/>
     <xsl:text> => </xsl:text>
@@ -223,14 +247,74 @@
     </xsl:call-template>
   </xsl:template>
 
+  <xsl:template match="t:call" mode="typst">
+    <xsl:apply-templates select="*[1]" mode="#current"/>
+    <xsl:call-template name="t:list">
+      <xsl:with-param name="items" select="tail(*)"/>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- Expressions that need parentheses before a call. -->
+  <xsl:template match="t:method/*[1][self::op:* or self::t:function or self::t:context or self::t:if] |
+                       t:call/*[1][not(self::t:variable)]" mode="typst" priority="4">
+    <xsl:text>(</xsl:text>
+    <xsl:next-match/>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+
   <!-- Operators -->
 
-  <xsl:template match="op:add" mode="typst">
+  <xsl:template match="op:add | op:subtract | op:eq | op:ne | op:gt | op:in | op:and" mode="typst">
+    <xsl:variable name="operator" as="xs:string">
+      <xsl:apply-templates select="." mode="operator"/>
+    </xsl:variable>
     <xsl:for-each select="*">
-      <xsl:if test="position() ne 1"> + </xsl:if>
+      <xsl:if test="position() ne 1"> {$operator} </xsl:if>
       <xsl:apply-templates select="." mode="#current"/>
     </xsl:for-each>
   </xsl:template>
+
+  <xsl:template match="op:*/op:*[t:precedence(.) lt t:precedence(..)] |
+                       op:*/op:*[preceding-sibling::*][t:precedence(.) eq t:precedence(..)]"
+                mode="typst" priority="1">
+    <xsl:text>(</xsl:text>
+    <xsl:next-match/>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+
+  <xsl:mode name="operator" on-no-match="fail"/>
+
+  <xsl:template match="op:add" mode="operator" as="xs:string">
+    <xsl:sequence select="'+'"/>
+  </xsl:template>
+
+  <xsl:template match="op:subtract" mode="operator" as="xs:string">
+    <xsl:sequence select="'-'"/>
+  </xsl:template>
+
+  <xsl:template match="op:eq" mode="operator" as="xs:string">
+    <xsl:sequence select="'=='"/>
+  </xsl:template>
+
+  <xsl:template match="op:ne" mode="operator" as="xs:string">
+    <xsl:sequence select="'!='"/>
+  </xsl:template>
+
+  <xsl:template match="op:gt" mode="operator" as="xs:string">
+    <xsl:sequence select="'>'"/>
+  </xsl:template>
+
+  <xsl:template match="op:in | op:and" mode="operator" as="xs:string">
+    <xsl:sequence select="local-name()"/>
+  </xsl:template>
+
+  <!-- Precedence of an operator in Typst. An operator with a higher number applies first. -->
+  <xsl:function name="t:precedence" as="xs:integer">
+    <xsl:param name="operator" as="element()"/>
+    <xsl:sequence select="if ($operator/(self::op:add | self::op:subtract)) then 5
+                          else if ($operator/self::op:and) then 3
+                          else 4"/>
+  </xsl:function>
 
   <!-- Calls -->
 

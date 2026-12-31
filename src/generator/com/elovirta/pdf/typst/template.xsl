@@ -301,7 +301,11 @@
           <t:arg name="chapter-title">
             <xsl:call-template name="chapter-label">
               <xsl:with-param name="numbered" as="element()">
-                <t:content>#it.label #it.title</t:content>
+                <t:content>
+                  <t:variable name="it.label"/>
+                  <xsl:text> </xsl:text>
+                  <t:variable name="it.title"/>
+                </t:content>
               </xsl:with-param>
               <xsl:with-param name="unnumbered" as="element()">
                 <t:variable name="it.title"/>
@@ -316,7 +320,10 @@
           <t:arg name="chapter-prefix">
             <xsl:call-template name="chapter-label">
               <xsl:with-param name="numbered" as="element()">
-                <t:content>#it.label </t:content>
+                <t:content>
+                  <t:variable name="it.label"/>
+                  <xsl:text> </xsl:text>
+                </t:content>
               </xsl:with-param>
               <xsl:with-param name="unnumbered" as="element()">
                 <t:literal>none</t:literal>

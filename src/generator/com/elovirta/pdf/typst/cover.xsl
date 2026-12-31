@@ -201,7 +201,13 @@
           <xsl:apply-templates select="$cover-title/@space-after" mode="length"/>
         </std:v>
       </xsl:where-populated>
-      <t:if test="subtitle != none">
+      <t:if>
+        <t:test>
+          <op:ne>
+            <t:variable name="subtitle"/>
+            <t:literal>none</t:literal>
+          </op:ne>
+        </t:test>
         <t:then>
           <xsl:where-populated>
             <std:v>
@@ -215,12 +221,28 @@
           </xsl:apply-templates>
         </t:then>
       </t:if>
-      <t:if test="authors.len() > 0">
+      <t:if>
+        <t:test>
+          <op:gt>
+            <t:method name="len">
+              <t:variable name="authors"/>
+            </t:method>
+            <t:literal>0</t:literal>
+          </op:gt>
+        </t:test>
         <t:then>
           <std:v>
             <t:length>2em</t:length>
           </std:v>
-          <t:verbatim>text(size: 13pt, authors.join(", "))</t:verbatim>
+          <std:text>
+            <t:arg name="size">
+              <t:length>13pt</t:length>
+            </t:arg>
+            <t:method name="join">
+              <t:variable name="authors"/>
+              <t:string>, </t:string>
+            </t:method>
+          </std:text>
         </t:then>
       </t:if>
     </t:code-block>

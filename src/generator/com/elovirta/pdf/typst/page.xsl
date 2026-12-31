@@ -246,7 +246,18 @@
                 <xsl:sequence select="$odd"/>
               </xsl:when>
               <xsl:otherwise>
-                <t:if test="calc.odd(counter(page).get().first())">
+                <t:if>
+                  <t:test>
+                    <std:calc.odd>
+                      <t:method name="first">
+                        <t:method name="get">
+                          <std:counter>
+                            <t:variable name="page"/>
+                          </std:counter>
+                        </t:method>
+                      </t:method>
+                    </std:calc.odd>
+                  </t:test>
                   <t:then>
                     <xsl:sequence select="$odd"/>
                   </t:then>

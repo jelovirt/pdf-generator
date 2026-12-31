@@ -3,6 +3,7 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
+                xmlns:op="http://com.elovirta.pdf/typst/operator"
                 xmlns:std="http://com.elovirta.pdf/typst/std"
                 xmlns:tpl="http://com.elovirta.pdf/typst/template"
                 exclude-result-prefixes="xs map"
@@ -233,7 +234,14 @@
     <xsl:if test="exists(t:text-functions($link))">
       <!-- Links in the table of contents have a location. -->
       <xsl:call-template name="conditional-link-rule">
-        <xsl:with-param name="test" select="'type(it.dest) == location'"/>
+        <xsl:with-param name="test" as="element()">
+          <op:eq>
+            <std:type>
+              <t:variable name="it.dest"/>
+            </std:type>
+            <t:variable name="location"/>
+          </op:eq>
+        </xsl:with-param>
         <xsl:with-param name="else" as="element()">
           <xsl:apply-templates select="$link" mode="drawn">
             <xsl:with-param name="expression" as="element()">
@@ -252,7 +260,14 @@
     </xsl:apply-templates>
     <xsl:if test="exists($external/@*)">
       <xsl:call-template name="conditional-link-rule">
-        <xsl:with-param name="test" select="'type(it.dest) == str'"/>
+        <xsl:with-param name="test" as="element()">
+          <op:eq>
+            <std:type>
+              <t:variable name="it.dest"/>
+            </std:type>
+            <t:variable name="str"/>
+          </op:eq>
+        </xsl:with-param>
         <xsl:with-param name="then" as="element()">
           <xsl:apply-templates select="$external" mode="styled">
             <xsl:with-param name="expression" as="element()">
@@ -264,9 +279,29 @@
     </xsl:if>
     <xsl:if test="$theme ?style-link-link-url = true()">
       <xsl:call-template name="conditional-link-rule">
-        <xsl:with-param name="test" select="'type(it.dest) == str and it.body != [#it.dest]'"/>
+        <xsl:with-param name="test" as="element()">
+          <op:and>
+            <op:eq>
+              <std:type>
+                <t:variable name="it.dest"/>
+              </std:type>
+              <t:variable name="str"/>
+            </op:eq>
+            <op:ne>
+              <t:variable name="it.body"/>
+              <t:content>
+                <t:variable name="it.dest"/>
+              </t:content>
+            </op:ne>
+          </op:and>
+        </xsl:with-param>
         <xsl:with-param name="then" as="element()">
-          <t:content>#it (#it.dest)</t:content>
+          <t:content>
+            <t:variable name="it"/>
+            <xsl:text> (</xsl:text>
+            <t:variable name="it.dest"/>
+            <xsl:text>)</xsl:text>
+          </t:content>
         </xsl:with-param>
       </xsl:call-template>
     </xsl:if>
@@ -274,7 +309,7 @@
 
   <!-- Show rule that changes only some links. The default is to not change a link. -->
   <xsl:template name="conditional-link-rule" as="element(t:show)">
-    <xsl:param name="test" as="xs:string"/>
+    <xsl:param name="test" as="element()"/>
     <xsl:param name="then" as="element()">
       <t:variable name="it"/>
     </xsl:param>
@@ -289,7 +324,10 @@
         <t:params>
           <t:param name="it"/>
         </t:params>
-        <t:if test="{$test}" inline="true">
+        <t:if inline="true">
+          <t:test>
+            <xsl:sequence select="$test"/>
+          </t:test>
           <t:then>
             <xsl:sequence select="$then"/>
           </t:then>
@@ -627,10 +665,41 @@
                       </xsl:for-each>
                     </t:array>
                   </t:let>
-                  <t:verbatim>let (before, format, after) = formats.at(calc.rem(numbers.pos().len() - 1, 4))</t:verbatim>
+                  <t:let>
+                    <t:pattern>
+                      <t:variable name="before"/>
+                      <t:variable name="format"/>
+                      <t:variable name="after"/>
+                    </t:pattern>
+                    <t:method name="at">
+                      <t:variable name="formats"/>
+                      <std:calc.rem>
+                        <op:subtract>
+                          <t:method name="len">
+                            <t:method name="pos">
+                              <t:variable name="numbers"/>
+                            </t:method>
+                          </t:method>
+                          <t:literal>1</t:literal>
+                        </op:subtract>
+                        <t:literal>4</t:literal>
+                      </std:calc.rem>
+                    </t:method>
+                  </t:let>
                   <xsl:apply-templates select="$label" mode="styled">
                     <xsl:with-param name="expression" as="element()">
-                      <t:verbatim>before + numbering(format, numbers.pos().last()) + after</t:verbatim>
+                      <op:add>
+                        <t:variable name="before"/>
+                        <std:numbering>
+                          <t:variable name="format"/>
+                          <t:method name="last">
+                            <t:method name="pos">
+                              <t:variable name="numbers"/>
+                            </t:method>
+                          </t:method>
+                        </std:numbering>
+                        <t:variable name="after"/>
+                      </op:add>
                     </xsl:with-param>
                   </xsl:apply-templates>
                 </t:code-block>
