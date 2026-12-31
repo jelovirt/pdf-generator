@@ -112,6 +112,18 @@ public class TypstGeneratorTest {
                 Files.readAllBytes(tempDir.resolve("theme/1-logo.svg")));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "logo.svg, 'image(\"theme/1-logo.svg\", width: 40pt)'",
+            "logo-mm.svg, 'image(\"theme/1-logo-mm.svg\")'"
+    })
+    public void generate_imageSize(final String image, final String exp)
+            throws URISyntaxException, IOException, SaxonApiException {
+        generate("style-cover-background-image", "url('" + resource("src/image/" + image).toURI() + "')");
+
+        assertTrue(template().contains(exp), template());
+    }
+
     @Test
     public void generate_missingImage() {
         final String image = tempDir.resolve("missing.svg").toUri().toString();
