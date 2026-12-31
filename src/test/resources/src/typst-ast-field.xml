@@ -1,0 +1,17 @@
+<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
+  <t:group>
+    <t:field name="dest"><t:variable name="it"/></t:field>
+    <t:field name="text"><t:field name="body"><t:variable name="it"/></t:field></t:field>
+    <t:field name="foo"><t:dictionary><t:entry key="foo"><t:literal>1</t:literal></t:entry></t:dictionary></t:field>
+    <t:field name="foo"><op:add><t:variable name="a"/><t:variable name="b"/></op:add></t:field>
+    <t:field name="title"><t:method name="first"><t:variable name="items"/></t:method></t:field>
+    <t:method name="at"><t:field name="topics"><t:variable name="styles"/></t:field><t:literal>0</t:literal></t:method>
+    <t:call><t:field name="draw"><t:variable name="style"/></t:field><t:variable name="it"/></t:call>
+    <op:negate><t:field name="size"><t:variable name="it"/></t:field></op:negate>
+    <t:content><t:field name="title"><t:variable name="it"/></t:field> and <t:field name="foo"><op:add><t:variable name="a"/><t:variable name="b"/></op:add></t:field></t:content>
+    <t:method name="bar"><t:method name="bar"><t:variable name="foo"/></t:method></t:method>
+    <t:method name="bar"><t:field name="bar"><t:variable name="foo"/></t:field></t:method>
+    <t:field name="bar"><t:method name="bar"><t:variable name="foo"/></t:method></t:field>
+    <t:method name="bar"><t:method name="bar"><t:variable name="foo"/><t:literal>1</t:literal></t:method><t:literal>2</t:literal></t:method>
+  </t:group>
+</t:document>

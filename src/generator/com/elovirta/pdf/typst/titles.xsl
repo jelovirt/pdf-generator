@@ -236,7 +236,9 @@
       </t:show>
       <t:show>
         <t:selector>
-          <t:variable name="figure.caption"/>
+          <t:field name="caption">
+            <t:variable name="figure"/>
+          </t:field>
         </t:selector>
         <t:set>
           <std:text>
@@ -313,7 +315,9 @@
               <t:dictionary>
                 <xsl:sequence select="$values"/>
               </t:dictionary>
-              <t:variable name="it.kind"/>
+              <t:field name="kind">
+                <t:variable name="it"/>
+              </t:field>
             </t:method>
           </xsl:otherwise>
         </xsl:choose>

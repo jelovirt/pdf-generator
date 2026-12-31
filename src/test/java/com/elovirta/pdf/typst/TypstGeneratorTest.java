@@ -56,7 +56,8 @@ public class TypstGeneratorTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "typst-ast",
-            "typst-ast-operators"
+            "typst-ast-operators",
+            "typst-ast-field"
     })
     public void serializeSyntaxTree(final String name)
             throws URISyntaxException, IOException, SaxonApiException, TransformerException {
@@ -68,6 +69,7 @@ public class TypstGeneratorTest {
     @CsvSource({
             "typst-ast-unknown,XTDE0555",
             "typst-ast-dictionary-arg,XTDE0555",
+            "typst-ast-dotted-variable,XTDE0555",
             "typst-ast-operand-count,operand-count",
             "typst-ast-three-operands,operand-count",
             "typst-ast-unknown-operator,unknown-operator"

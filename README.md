@@ -78,12 +78,14 @@ The elements of the tree are in four namespaces:
 | `std` | `http://com.elovirta.pdf/typst/std` | Calls of functions in the Typst standard library, such as `std:text` |
 | `tpl` | `http://com.elovirta.pdf/typst/template` | Calls of functions that `base.typ` or the generated template defines, such as `tpl:note` |
 
-A function name without a call is `t:variable`. For example, this is `show figure.caption: set text(size: 9pt)`:
+A function name without a call is `t:variable`, and access to a field is `t:field`. For example, this is `show figure.caption: set text(size: 9pt)`:
 
 ```xml
 <t:show>
   <t:selector>
-    <t:variable name="figure.caption"/>
+    <t:field name="caption">
+      <t:variable name="figure"/>
+    </t:field>
   </t:selector>
   <t:set>
     <std:text>
