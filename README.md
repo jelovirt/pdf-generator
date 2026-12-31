@@ -35,6 +35,38 @@ DITA-OT PDF plug-in generator is a TypeScript program that generates DITA-OT plu
     ```
     Distribution files are available in `dist` directory.
 
+## Theme plug-in
+
+The `com.elovirta.pdf` DITA-OT plug-in reads a theme file during the build and generates the customization for it. The code is in `src/main/java` and `src/generator`:
+
+| Package | Purpose |
+|---|---|
+| `common` | Reads a theme file, and resolves `extends`, variables, and shorthand properties. |
+| `pdf2` | Generates a customization of the PDF2 plug-in. |
+| `typst` | Generates a template for the [com.elovirta.typst](https://github.com/jelovirt/com.elovirta.typst) plug-in. |
+
+To run the tests and build the plug-in package in `build/distributions`:
+
+```sh
+> ./gradlew test dist
+```
+
+### Typst
+
+To use a theme with Typst, install both plug-ins and set `theme`:
+
+```sh
+> dita --input=book.ditamap --format=typst --theme=theme.yaml
+```
+
+The generated template extends `base.typ` of the Typst plug-in, and contains only what the theme sets. To add the values of the default theme, set `extends: default` in the theme.
+
+The following aren't supported:
+
+- Fields and variables in content that the Typst plug-in doesn't have. The build log has a warning for each.
+- Mirrored page margins together with `start-indent` in the `body` style.
+- XSL-FO functions in lengths, other than `from-parent()`.
+
 ## Donating
 
 Support this project and others by [@jelovirt](https://github.com/jelovirt) via [GitHub Sponsors](https://github.com/sponsors/jelovirt).
