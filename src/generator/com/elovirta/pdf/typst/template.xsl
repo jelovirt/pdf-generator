@@ -290,8 +290,8 @@
   <!-- Replace values that are the same as the value of a variable with its name. -->
   <xsl:mode name="use-variables" on-no-match="shallow-copy"/>
 
-  <xsl:template match="t:color[. = $theme-variables/t:color] | t:array[some $array in $theme-variables/t:array
-                                                                     satisfies deep-equal($array, .)]"
+  <xsl:template match="t:color[. = $theme-variables/t:color] |
+                       t:array[$theme-variables/t:array[deep-equal(., current())]]"
                 mode="use-variables">
     <t:variable name="{$theme-variables[deep-equal(*, current())][1]/@name}"/>
   </xsl:template>
