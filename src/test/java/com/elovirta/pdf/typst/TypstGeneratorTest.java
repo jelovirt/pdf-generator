@@ -69,6 +69,7 @@ public class TypstGeneratorTest {
     @CsvSource({
             "typst-ast-unknown,XTDE0555",
             "typst-ast-dictionary-arg,XTDE0555",
+            "typst-ast-positional,XTDE0555",
             "typst-ast-dotted-variable,XTDE0555",
             "typst-ast-operand-count,operand-count",
             "typst-ast-three-operands,operand-count",
@@ -110,6 +111,18 @@ public class TypstGeneratorTest {
 
         assertArrayEquals(Files.readAllBytes(resource("src/image/logo.svg").toPath()),
                 Files.readAllBytes(tempDir.resolve("theme/1-logo.svg")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "logo.svg, 'image(\"theme/1-logo.svg\", width: 40pt)'",
+            "logo-mm.svg, 'image(\"theme/1-logo-mm.svg\")'"
+    })
+    public void generate_imageSize(final String image, final String exp)
+            throws URISyntaxException, IOException, SaxonApiException {
+        generate("style-cover-background-image", "url('" + resource("src/image/" + image).toURI() + "')");
+
+        assertTrue(template().contains(exp), template());
     }
 
     @Test

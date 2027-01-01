@@ -6,6 +6,9 @@ import net.sf.saxon.s9api.*;
 import org.apache.tools.ant.BuildException;
 import org.dita.dost.log.DITAOTLogger;
 
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.URIResolver;
 import java.io.File;
@@ -17,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,6 +37,7 @@ public class TypstGenerator implements Generator {
     static final String IMAGE_DIR = "theme";
     private static final String STYLESHEET = "classpath:/com/elovirta/pdf/typst/template.xsl";
     private static final Pattern IMAGE_URL = Pattern.compile("^url\\('(.+)'\\)$");
+    private static final Pattern PIXELS = Pattern.compile("^\\s*(\\d+(?:\\.\\d+)?)(?:px)?\\s*$");
 
     private final Processor processor;
     private final DITAOTLogger logger;
@@ -67,7 +72,8 @@ public class TypstGenerator implements Generator {
     }
 
     /**
-     * Copy the images of the theme, and change the references to paths that are relative to the template.
+     * Copy the images of the theme, and change the references to paths that are relative to the template. SVG images
+     * without a size in the theme get the size that they have in PDF2 output.
      */
     private XdmMap copyImages(final XdmMap theme, final Path dstDir) {
         final Map<URI, String> paths = new HashMap<>();
@@ -79,6 +85,14 @@ public class TypstGenerator implements Generator {
                     final String path = paths.computeIfAbsent(URI.create(url.group(1)),
                             image -> copyImage(image, dstDir, paths.size()));
                     result = result.put(key, new XdmAtomicValue(path));
+                    final String size = key.getStringValue().replaceFirst("image$", "size-");
+                    final XdmAtomicValue width = new XdmAtomicValue(size + "width");
+                    if (!theme.containsKey(width) && !theme.containsKey(new XdmAtomicValue(size + "height"))) {
+                        final Optional<String> svgWidth = getSvgWidth(dstDir.resolve(path));
+                        if (svgWidth.isPresent()) {
+                            result = result.put(width, new XdmAtomicValue(svgWidth.get()));
+                        }
+                    }
                 }
             }
         }
@@ -99,5 +113,30 @@ public class TypstGenerator implements Generator {
             throw new BuildException(String.format("Failed to copy image %s of the theme", image), e);
         }
         return path;
+    }
+
+    /**
+     * Get the width that an SVG image has in PDF2 output, where a pixel is 1/72 inch. In Typst, it is 1/96 inch.
+     *
+     * @return width in points, or empty if the image is not SVG or its width is not in pixels
+     */
+    private static Optional<String> getSvgWidth(final Path image) {
+        if (!image.toString().toLowerCase().endsWith(".svg")) {
+            return Optional.empty();
+        }
+        final XMLInputFactory factory = XMLInputFactory.newInstance();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        try (InputStream in = Files.newInputStream(image)) {
+            final XMLStreamReader reader = factory.createXMLStreamReader(in);
+            while (!reader.isStartElement()) {
+                reader.next();
+            }
+            return Optional.ofNullable(reader.getAttributeValue(null, "width"))
+                    .map(PIXELS::matcher)
+                    .filter(Matcher::matches)
+                    .map(width -> width.group(1) + "pt");
+        } catch (IOException | XMLStreamException e) {
+            throw new BuildException(String.format("Failed to read image %s of the theme", image), e);
+        }
     }
 }

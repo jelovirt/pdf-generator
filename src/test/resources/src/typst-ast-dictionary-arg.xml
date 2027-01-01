@@ -1,9 +1,11 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst">
-  <t:group>
-    <t:let name="sizes">
-      <t:dictionary>
-        <t:arg name="small"><t:length>9pt</t:length></t:arg>
-      </t:dictionary>
-    </t:let>
-  </t:group>
-</t:document>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:model="com.elovirta.typst.model">
+  <code:group>
+    <code:let name="sizes">
+      <type:dictionary>
+        <code:argument name="small"><type:length>9pt</type:length></code:argument>
+      </type:dictionary>
+    </code:let>
+  </code:group>
+</model:document>

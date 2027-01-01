@@ -3,9 +3,12 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
-                xmlns:op="http://com.elovirta.pdf/typst/operator"
-                xmlns:std="http://com.elovirta.pdf/typst/std"
-                xmlns:tpl="http://com.elovirta.pdf/typst/template"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:text="com.elovirta.typst.text"
+                xmlns:tpl="com.elovirta.typst.template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -18,7 +21,7 @@
                 select="$has-indent or exists(($topic-styles, $chapter-kinds, 'index') ! t:style(.)/@*)"/>
 
   <!-- Entry of heading-styles: arguments for text, for the space around the title, and for the block. -->
-  <xsl:template match="style" mode="title-style" as="element(t:dictionary)">
+  <xsl:template match="style" mode="title-style" as="element(type:dictionary)">
     <xsl:param name="is-outdented" select="true()" as="xs:boolean"/>
     <xsl:variable name="indent" as="map(*)?" select="(t:length-value(@start-indent), $t:zero[$is-outdented])[1]"/>
     <xsl:variable name="without-zero-padding" as="element(style)">
@@ -26,63 +29,61 @@
         <xsl:sequence select="@*[not(starts-with(name(), 'padding') and t:parse-length(.) ! t:is-zero(.))]"/>
       </style>
     </xsl:variable>
-    <xsl:variable name="box" as="element(t:arg)*">
+    <xsl:variable name="box" as="element(code:argument)*">
       <xsl:apply-templates select="t:with-descender($without-zero-padding)" mode="box"/>
     </xsl:variable>
-    <xsl:variable name="text" as="element(t:arg)*">
+    <xsl:variable name="text" as="element(code:argument)*">
       <xsl:apply-templates select="." mode="text">
         <xsl:with-param name="parent-size" select="$body-size" tunnel="yes"/>
       </xsl:apply-templates>
     </xsl:variable>
-    <xsl:variable name="spacing" as="element(t:arg)*">
+    <xsl:variable name="spacing" as="element(code:argument)*">
       <xsl:apply-templates select="." mode="spacing"/>
     </xsl:variable>
-    <xsl:variable name="style" as="element(t:dictionary)">
-      <t:dictionary>
-        <t:entry key="text">
+    <xsl:variable name="style" as="element(type:dictionary)">
+      <type:dictionary>
+        <type:pair key="text">
           <xsl:where-populated>
-            <t:dictionary>
+            <type:dictionary>
               <xsl:apply-templates select="$text" mode="entry"/>
-            </t:dictionary>
+            </type:dictionary>
           </xsl:where-populated>
-        </t:entry>
+        </type:pair>
         <xsl:if test="exists(t:text-functions(.))">
-          <t:entry key="draw">
-            <t:function>
-              <t:params>
-                <t:param name="it"/>
-              </t:params>
+          <type:pair key="draw">
+            <code:function>
+              <code:parameter name="it"/>
               <xsl:apply-templates select="." mode="drawn">
                 <xsl:with-param name="expression" as="element()">
-                  <t:variable name="it"/>
+                  <code:variable name="it"/>
                 </xsl:with-param>
               </xsl:apply-templates>
-            </t:function>
-          </t:entry>
+            </code:function>
+          </type:pair>
         </xsl:if>
-        <t:entry key="align">
+        <type:pair key="align">
           <xsl:apply-templates select="@text-align" mode="alignment"/>
-        </t:entry>
-        <t:entry key="space">
+        </type:pair>
+        <type:pair key="space">
           <xsl:where-populated>
-            <t:dictionary>
+            <type:dictionary>
               <xsl:apply-templates select="$spacing" mode="entry"/>
-            </t:dictionary>
+            </type:dictionary>
           </xsl:where-populated>
-        </t:entry>
-        <t:entry key="block">
+        </type:pair>
+        <type:pair key="block">
           <xsl:where-populated>
-            <t:dictionary>
-              <xsl:apply-templates select="$box[not(@name = 'stroke' and t:literal)]" mode="entry"/>
-            </t:dictionary>
+            <type:dictionary>
+              <xsl:apply-templates select="$box[not(@name = 'stroke' and type:none)]" mode="entry"/>
+            </type:dictionary>
           </xsl:where-populated>
-        </t:entry>
+        </type:pair>
         <xsl:for-each select="$indent ! t:subtract(., $body-indent)[not(t:is-zero(.))]">
-          <t:entry key="indent">
-            <t:length>{t:format-length(.)}</t:length>
-          </t:entry>
+          <type:pair key="indent">
+            <xsl:apply-templates select="." mode="length"/>
+          </type:pair>
         </xsl:for-each>
-      </t:dictionary>
+      </type:dictionary>
     </xsl:variable>
     <xsl:apply-templates select="$style" mode="simplify"/>
   </xsl:template>
@@ -110,48 +111,48 @@
   </xsl:variable>
 
   <!-- Array of styles by level, without the empty styles at the end. -->
-  <xsl:template name="level-styles" as="element(t:array)">
-    <xsl:param name="styles" as="element(t:dictionary)*"/>
-    <t:array break="true">
+  <xsl:template name="level-styles" as="element(type:array)">
+    <xsl:param name="styles" as="element(type:dictionary)*"/>
+    <type:array break-items="true">
       <xsl:sequence select="$styles[position() le max((0, index-of($styles ! exists(*), true())))]"/>
-    </t:array>
+    </type:array>
   </xsl:template>
 
-  <xsl:template name="title-styles" as="element(t:group)*">
+  <xsl:template name="title-styles" as="element(code:group)*">
     <xsl:if test="$has-title-styles">
-      <t:group>
-        <t:comment>Styles of titles. The styles of topics are by depth in the chapter.</t:comment>
-        <t:let name="heading-styles">
-          <t:dictionary break="true">
+      <code:group>
+        <code:comment>Styles of titles. The styles of topics are by depth in the chapter.</code:comment>
+        <code:let name="heading-styles">
+          <type:dictionary break-items="true">
             <xsl:for-each select="$chapter-kinds, 'index'">
               <xsl:variable name="style" as="element(style)">
                 <style>
                   <xsl:sequence select="t:style('topic')/@*, t:style(.)/@*"/>
                 </style>
               </xsl:variable>
-              <xsl:variable name="title-style" as="element(t:dictionary)">
+              <xsl:variable name="title-style" as="element(type:dictionary)">
                 <xsl:apply-templates select="$style" mode="title-style"/>
               </xsl:variable>
-              <t:entry key="{.}">
+              <type:pair key="{.}">
                 <xsl:sequence select="$title-style[*]"/>
-              </t:entry>
+              </type:pair>
             </xsl:for-each>
-            <t:entry key="topics">
+            <type:pair key="topics">
               <xsl:call-template name="level-styles">
-                <xsl:with-param name="styles" as="element(t:dictionary)+">
+                <xsl:with-param name="styles" as="element(type:dictionary)+">
                   <xsl:apply-templates select="$first-topic-style, tail($topic-styles) ! t:style(.)" mode="topic-title-style"/>
                 </xsl:with-param>
               </xsl:call-template>
-            </t:entry>
-          </t:dictionary>
-        </t:let>
-      </t:group>
+            </type:pair>
+          </type:dictionary>
+        </code:let>
+      </code:group>
       <xsl:sequence select="$title-functions"/>
     </xsl:if>
   </xsl:template>
 
   <!-- In the PDF plug-in, titles have the indentation of the text from the fourth level. -->
-  <xsl:template match="style" mode="topic-title-style" as="element(t:dictionary)">
+  <xsl:template match="style" mode="topic-title-style" as="element(type:dictionary)">
     <xsl:apply-templates select="." mode="title-style">
       <xsl:with-param name="is-outdented" select="position() le 3"/>
     </xsl:apply-templates>
@@ -163,122 +164,125 @@
                         else ()"/>
   <xsl:variable name="has-mixed-numbering" select="count(distinct-values($numbered-levels)) gt 1" as="xs:boolean"/>
 
-  <xsl:template name="title-number" as="element(t:group)?">
+  <xsl:template name="title-number" as="element(code:group)?">
     <xsl:if test="$has-mixed-numbering">
-      <t:group>
-        <t:comment>Numbers of topics, only for the levels that have true.</t:comment>
-        <t:let name="title-number">
-          <t:params>
-            <t:param name="numbers" spread="true"/>
-          </t:params>
-          <t:code-block>
-            <t:let name="number">
+      <code:group>
+        <code:comment>Numbers of topics, only for the levels that have true.</code:comment>
+        <code:let name="title-number">
+          <code:parameters>
+            <code:parameter name="numbers" spread="true"/>
+          </code:parameters>
+          <code:block>
+            <code:let name="number">
               <tpl:topic-number>
-                <t:spread>
-                  <t:variable name="numbers"/>
-                </t:spread>
+                <code:argument spread="true">
+                  <code:variable name="numbers"/>
+                </code:argument>
               </tpl:topic-number>
-            </t:let>
-            <t:let name="levels">
-              <t:array>
+            </code:let>
+            <code:let name="levels">
+              <type:array>
                 <xsl:for-each select="$numbered-levels">
-                  <t:literal>{.}</t:literal>
+                  <type:bool>{.}</type:bool>
                 </xsl:for-each>
-              </t:array>
-            </t:let>
-            <t:if inline="true">
-              <t:test>
+              </type:array>
+            </code:let>
+            <code:if inline="true">
+              <code:test>
                 <op:and>
                   <op:ne>
-                    <t:variable name="number"/>
-                    <t:literal>none</t:literal>
+                    <code:variable name="number"/>
+                    <type:none/>
                   </op:ne>
-                  <t:method name="at">
-                    <t:variable name="levels"/>
-                    <op:subtract>
-                      <t:method name="len">
-                        <t:method name="split">
-                          <t:variable name="number"/>
-                          <t:string>.</t:string>
-                        </t:method>
-                      </t:method>
-                      <t:literal>1</t:literal>
-                    </op:subtract>
-                    <t:arg name="default">
-                      <t:literal>false</t:literal>
-                    </t:arg>
-                  </t:method>
+                  <code:method name="at">
+                    <code:variable name="levels"/>
+                    <code:argument>
+                      <op:subtract>
+                        <code:method name="len">
+                          <code:method name="split">
+                            <code:variable name="number"/>
+                            <code:argument><type:str>.</type:str></code:argument>
+                          </code:method>
+                        </code:method>
+                        <type:int>1</type:int>
+                      </op:subtract>
+                    </code:argument>
+                    <code:argument name="default">
+                      <type:bool>false</type:bool>
+                    </code:argument>
+                  </code:method>
                 </op:and>
-              </t:test>
-              <t:then>
-                <t:variable name="number"/>
-              </t:then>
-            </t:if>
-          </t:code-block>
-        </t:let>
-      </t:group>
+              </code:test>
+              <code:then>
+                <code:variable name="number"/>
+              </code:then>
+            </code:if>
+          </code:block>
+        </code:let>
+      </code:group>
     </xsl:if>
   </xsl:template>
 
   <xsl:template name="title-rules" as="element()*">
     <xsl:if test="$has-title-font">
-      <t:show>
-        <t:selector>
-          <t:variable name="heading"/>
-        </t:selector>
-        <t:set>
-          <std:text>
-            <t:arg name="font">
-              <t:variable name="title-font"/>
-            </t:arg>
-          </std:text>
-        </t:set>
-      </t:show>
-      <t:show>
-        <t:selector>
-          <t:field name="caption">
-            <t:variable name="figure"/>
-          </t:field>
-        </t:selector>
-        <t:set>
-          <std:text>
-            <t:arg name="font">
-              <t:variable name="title-font"/>
-            </t:arg>
-          </std:text>
-        </t:set>
-      </t:show>
+      <code:show>
+        <code:selector>
+          <code:variable name="heading"/>
+        </code:selector>
+        <code:set>
+          <text:text>
+            <code:argument name="font">
+              <code:variable name="title-font"/>
+            </code:argument>
+          </text:text>
+        </code:set>
+      </code:show>
+      <code:show>
+        <code:selector>
+          <code:field name="caption">
+            <code:variable name="figure"/>
+          </code:field>
+        </code:selector>
+        <code:set>
+          <text:text>
+            <code:argument name="font">
+              <code:variable name="title-font"/>
+            </code:argument>
+          </text:text>
+        </code:set>
+      </code:show>
     </xsl:if>
     <xsl:if test="$numbered-levels = true()">
-      <t:set>
-        <std:heading>
-          <t:arg name="numbering">
-            <t:variable name="{if ($has-mixed-numbering) then 'title-number' else 'topic-number'}"/>
-          </t:arg>
-        </std:heading>
-      </t:set>
+      <code:set>
+        <model:heading>
+          <code:argument name="numbering">
+            <code:variable name="{if ($has-mixed-numbering) then 'title-number' else 'topic-number'}"/>
+          </code:argument>
+        </model:heading>
+      </code:set>
     </xsl:if>
     <xsl:if test="$has-title-styles">
-      <t:show>
-        <t:selector>
-          <std:heading method="where">
-            <t:arg name="outlined">
-              <t:literal>true</t:literal>
-            </t:arg>
-          </std:heading>
-        </t:selector>
-        <t:function>
-          <t:params>
-            <t:param name="it"/>
-          </t:params>
+      <code:show>
+        <code:selector>
+          <code:method name="where">
+            <code:variable name="heading"/>
+            <code:argument name="outlined">
+              <type:bool>true</type:bool>
+            </code:argument>
+          </code:method>
+        </code:selector>
+        <code:function>
+          <code:parameter name="it"/>
           <tpl:styled-title>
-            <tpl:heading-style>
-              <t:variable name="it"/>
-            </tpl:heading-style>
-            <t:variable name="it"/>
+            <code:argument>
+              <tpl:heading-style>
+                <code:argument><code:variable name="it"/></code:argument>
+              </tpl:heading-style>
+            </code:argument>
+            <code:argument><code:variable name="it"/></code:argument>
           </tpl:styled-title>
-        </t:function>
-      </t:show>
+        </code:function>
+      </code:show>
     </xsl:if>
     <xsl:call-template name="labeled-blocks">
       <xsl:with-param name="names" select="'section-title', 'example-title'"/>
@@ -287,41 +291,41 @@
   </xsl:template>
 
   <!-- Function that puts the label of a chapter before its title, if title-numbering is set. -->
-  <xsl:template name="chapter-label" as="element(t:function)?">
+  <xsl:template name="chapter-label" as="element(code:function)?">
     <xsl:param name="numbered" as="element()"/>
     <xsl:param name="unnumbered" as="element()"/>
     <xsl:param name="default" as="element()"/>
-    <xsl:variable name="values" as="element(t:entry)+">
+    <xsl:variable name="values" as="element(type:pair)+">
       <xsl:for-each select="$chapter-kinds">
         <xsl:variable name="numbering" select="$theme('style-' || . || '-title-numbering')" as="item()?"/>
-        <t:entry key="{.}">
+        <type:pair key="{.}">
           <xsl:sequence select="if (empty($numbering)) then $default
                                 else if (boolean($numbering)) then $numbered
                                 else $unnumbered"/>
-        </t:entry>
+        </type:pair>
       </xsl:for-each>
     </xsl:variable>
     <xsl:if test="some $value in $values satisfies not(deep-equal($value/*, $default))">
-      <t:function>
-        <t:params>
-          <t:param name="it"/>
-        </t:params>
+      <code:function>
+        <code:parameter name="it"/>
         <xsl:choose>
           <xsl:when test="every $value in $values satisfies deep-equal($value/*, $values[1]/*)">
             <xsl:sequence select="$values[1]/*"/>
           </xsl:when>
           <xsl:otherwise>
-            <t:method name="at">
-              <t:dictionary>
+            <code:method name="at">
+              <type:dictionary>
                 <xsl:sequence select="$values"/>
-              </t:dictionary>
-              <t:field name="kind">
-                <t:variable name="it"/>
-              </t:field>
-            </t:method>
+              </type:dictionary>
+              <code:argument>
+                <code:field name="kind">
+                  <code:variable name="it"/>
+                </code:field>
+              </code:argument>
+            </code:method>
           </xsl:otherwise>
         </xsl:choose>
-      </t:function>
+      </code:function>
     </xsl:if>
   </xsl:template>
 

@@ -3,40 +3,43 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
-                xmlns:op="http://com.elovirta.pdf/typst/operator"
-                xmlns:std="http://com.elovirta.pdf/typst/std"
-                xmlns:tpl="http://com.elovirta.pdf/typst/template"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:layout="com.elovirta.typst.layout"
+                xmlns:tpl="com.elovirta.typst.template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
   <!-- Table of contents, and lists of topics in chapters. -->
 
   <!-- Dictionary of the styles of entries, for the toc-entry function. -->
-  <xsl:template name="toc-style-dictionary" as="element(t:dictionary)">
+  <xsl:template name="toc-style-dictionary" as="element(type:dictionary)">
     <xsl:param name="prefix" as="xs:string"/>
-    <xsl:variable name="topics" as="element(t:array)">
+    <xsl:variable name="topics" as="element(type:array)">
       <xsl:call-template name="level-styles">
-        <xsl:with-param name="styles" as="element(t:dictionary)+">
+        <xsl:with-param name="styles" as="element(type:dictionary)+">
           <xsl:apply-templates select="(1 to 6) ! t:style($prefix || '-' || .)" mode="toc-style"/>
         </xsl:with-param>
       </xsl:call-template>
     </xsl:variable>
-    <t:dictionary break="true">
+    <type:dictionary break-items="true">
       <xsl:for-each select="$chapter-kinds[exists(t:style($prefix || '-' || .)/@*)]">
-        <t:entry key="{.}">
+        <type:pair key="{.}">
           <xsl:apply-templates select="t:style($prefix || '-' || .)" mode="toc-style"/>
-        </t:entry>
+        </type:pair>
       </xsl:for-each>
       <xsl:if test="exists($topics/*)">
-        <t:entry key="topics">
+        <type:pair key="topics">
           <xsl:sequence select="$topics"/>
-        </t:entry>
+        </type:pair>
       </xsl:if>
-    </t:dictionary>
+    </type:dictionary>
   </xsl:template>
 
-  <xsl:template match="style" mode="toc-style" as="element(t:dictionary)">
-    <xsl:variable name="text" as="element(t:arg)*">
+  <xsl:template match="style" mode="toc-style" as="element(type:dictionary)">
+    <xsl:variable name="text" as="element(code:argument)*">
       <xsl:apply-templates select="." mode="text"/>
     </xsl:variable>
     <xsl:variable name="spacing-style" as="element(style)">
@@ -47,41 +50,41 @@
         <xsl:sequence select="@space-before, @space-after"/>
       </style>
     </xsl:variable>
-    <xsl:variable name="spacing" as="element(t:arg)*">
+    <xsl:variable name="spacing" as="element(code:argument)*">
       <xsl:apply-templates select="$spacing-style" mode="spacing"/>
     </xsl:variable>
-    <xsl:variable name="style" as="element(t:dictionary)">
-      <t:dictionary>
-        <t:entry key="text">
+    <xsl:variable name="style" as="element(type:dictionary)">
+      <type:dictionary>
+        <type:pair key="text">
           <xsl:where-populated>
-            <t:dictionary>
+            <type:dictionary>
               <xsl:apply-templates select="$text" mode="entry"/>
-            </t:dictionary>
+            </type:dictionary>
           </xsl:where-populated>
-        </t:entry>
-        <t:entry key="block">
+        </type:pair>
+        <type:pair key="block">
           <xsl:where-populated>
-            <t:dictionary>
+            <type:dictionary>
               <xsl:apply-templates select="$spacing" mode="entry"/>
               <xsl:if test="@keep-with-next = 'always'">
-                <t:entry key="sticky">
-                  <t:literal>true</t:literal>
-                </t:entry>
+                <type:pair key="sticky">
+                  <type:bool>true</type:bool>
+                </type:pair>
               </xsl:if>
-            </t:dictionary>
+            </type:dictionary>
           </xsl:where-populated>
-        </t:entry>
+        </type:pair>
         <xsl:for-each select="t:length-value(@start-indent) ! t:subtract(., $body-indent)[not(t:is-zero(.))]">
-          <t:entry key="indent">
-            <t:length>{t:format-length(.)}</t:length>
-          </t:entry>
+          <type:pair key="indent">
+            <xsl:apply-templates select="." mode="length"/>
+          </type:pair>
         </xsl:for-each>
-      </t:dictionary>
+      </type:dictionary>
     </xsl:variable>
     <xsl:apply-templates select="$style" mode="simplify"/>
   </xsl:template>
 
-  <xsl:variable name="toc-styles" as="element(t:dictionary)">
+  <xsl:variable name="toc-styles" as="element(type:dictionary)">
     <xsl:call-template name="toc-style-dictionary">
       <xsl:with-param name="prefix" select="'toc'"/>
     </xsl:call-template>
@@ -92,189 +95,196 @@
   <xsl:variable name="layout-kinds" as="xs:string*"
                 select="$chapter-kinds[$theme(. || '-layout') = 'MINITOC']
                                       [not($theme('style-' || . || '-toc') = false())]"/>
-  <xsl:variable name="layout-styles" as="element(t:entry)*">
+  <xsl:variable name="layout-styles" as="element(type:pair)*">
     <xsl:for-each select="$layout-kinds">
-      <t:entry key="{.}">
+      <type:pair key="{.}">
         <xsl:call-template name="toc-style-dictionary">
           <xsl:with-param name="prefix" select=". || '-toc'"/>
         </xsl:call-template>
-      </t:entry>
+      </type:pair>
     </xsl:for-each>
   </xsl:variable>
-  <xsl:variable name="has-layout-styles" select="exists($layout-styles/t:dictionary/*)" as="xs:boolean"/>
+  <xsl:variable name="has-layout-styles" select="exists($layout-styles/type:dictionary/*)" as="xs:boolean"/>
 
-  <xsl:template name="toc-styles" as="element(t:group)*">
+  <xsl:template name="toc-styles" as="element(code:group)*">
     <xsl:if test="$has-toc-styles or $has-layout-styles">
       <xsl:sequence select="$toc-entry-function"/>
     </xsl:if>
     <xsl:if test="$has-toc-styles">
-      <t:group>
-        <t:let name="toc-styles">
+      <code:group>
+        <code:let name="toc-styles">
           <xsl:sequence select="$toc-styles"/>
-        </t:let>
-      </t:group>
+        </code:let>
+      </code:group>
     </xsl:if>
   </xsl:template>
 
   <xsl:template name="toc-rules" as="element()*">
-    <xsl:variable name="title-style" as="element(t:dictionary)">
+    <xsl:variable name="title-style" as="element(type:dictionary)">
       <xsl:apply-templates select="$first-topic-style" mode="title-style"/>
     </xsl:variable>
     <xsl:variable name="has-toc-title-style" select="$has-title-styles and exists($title-style/*)" as="xs:boolean"/>
-    <t:set>
-      <std:outline>
+    <code:set>
+      <model:outline>
         <xsl:for-each select="$theme ?style-toc-maximum-level">
-          <t:arg name="depth">
-            <t:literal>{.}</t:literal>
-          </t:arg>
+          <code:argument name="depth">
+            <type:int>{.}</type:int>
+          </code:argument>
         </xsl:for-each>
         <xsl:if test="$has-toc-styles or $has-layout-styles">
-          <t:arg name="indent">
-            <t:length>0pt</t:length>
-          </t:arg>
+          <code:argument name="indent">
+            <type:length>0pt</type:length>
+          </code:argument>
         </xsl:if>
-      </std:outline>
-    </t:set>
+      </model:outline>
+    </code:set>
     <xsl:if test="$has-toc-styles or $has-toc-title-style">
-      <t:show>
-        <t:selector>
-          <t:variable name="outline"/>
-        </t:selector>
-        <t:function>
-          <t:params>
-            <t:param name="it"/>
-          </t:params>
-          <t:code-block>
-            <t:comment>Lists of topics in a chapter have no title, and their own style</t:comment>
-            <t:if inline="true">
-              <t:test>
+      <code:show>
+        <code:selector>
+          <code:variable name="outline"/>
+        </code:selector>
+        <code:function>
+          <code:parameter name="it"/>
+          <code:block>
+            <code:comment>Lists of topics in a chapter have no title, and their own style</code:comment>
+            <code:if inline="true">
+              <code:test>
                 <op:eq>
-                  <t:field name="title">
-                    <t:variable name="it"/>
-                  </t:field>
-                  <t:literal>none</t:literal>
+                  <code:field name="title">
+                    <code:variable name="it"/>
+                  </code:field>
+                  <type:none/>
                 </op:eq>
-              </t:test>
-              <t:then>
-                <t:return>
-                  <t:variable name="it"/>
-                </t:return>
-              </t:then>
-            </t:if>
+              </code:test>
+              <code:then>
+                <code:return>
+                  <code:variable name="it"/>
+                </code:return>
+              </code:then>
+            </code:if>
             <xsl:if test="$has-toc-styles">
-              <t:show>
-                <t:selector>
-                  <t:field name="entry">
-                    <t:variable name="outline"/>
-                  </t:field>
-                </t:selector>
-                <tpl:toc-entry method="with">
-                  <t:variable name="toc-styles"/>
-                </tpl:toc-entry>
-              </t:show>
+              <code:show>
+                <code:selector>
+                  <code:field name="entry">
+                    <code:variable name="outline"/>
+                  </code:field>
+                </code:selector>
+                <code:method name="with">
+                  <code:variable name="toc-entry"/>
+                  <code:argument><code:variable name="toc-styles"/></code:argument>
+                </code:method>
+              </code:show>
             </xsl:if>
             <xsl:if test="$has-toc-title-style">
-              <t:show>
-                <t:selector>
-                  <t:variable name="heading"/>
-                </t:selector>
-                <tpl:styled-title method="with">
-                  <xsl:sequence select="$title-style"/>
-                </tpl:styled-title>
-              </t:show>
+              <code:show>
+                <code:selector>
+                  <code:variable name="heading"/>
+                </code:selector>
+                <code:method name="with">
+                  <code:variable name="styled-title"/>
+                  <code:argument>
+                    <xsl:sequence select="$title-style"/>
+                  </code:argument>
+                </code:method>
+              </code:show>
             </xsl:if>
-            <t:variable name="it"/>
-          </t:code-block>
-        </t:function>
-      </t:show>
+            <code:variable name="it"/>
+          </code:block>
+        </code:function>
+      </code:show>
     </xsl:if>
   </xsl:template>
 
-  <xsl:template name="chapter-introduction" as="element(t:group)*">
+  <xsl:template name="chapter-introduction" as="element(code:group)*">
     <xsl:if test="$has-layout-styles">
-      <t:group>
-        <t:let name="chapter-toc-styles">
-          <t:dictionary break="true">
+      <code:group>
+        <code:let name="chapter-toc-styles">
+          <type:dictionary break-items="true">
             <xsl:sequence select="$layout-styles"/>
-          </t:dictionary>
-        </t:let>
-      </t:group>
+          </type:dictionary>
+        </code:let>
+      </code:group>
     </xsl:if>
     <xsl:if test="exists($layout-kinds)">
-      <t:group>
-        <t:let name="chapter-introduction">
-          <t:params>
-            <t:param name="kind">
-              <t:string>chapter</t:string>
-            </t:param>
-            <t:param name="body"/>
-          </t:params>
-          <t:code-block>
-            <t:variable name="body"/>
-            <t:let name="depths">
-              <t:dictionary>
+      <code:group>
+        <code:let name="chapter-introduction">
+          <code:parameters>
+            <code:parameter name="kind">
+              <type:str>chapter</type:str>
+            </code:parameter>
+            <code:parameter name="body"/>
+          </code:parameters>
+          <code:block>
+            <code:variable name="body"/>
+            <code:let name="depths">
+              <type:dictionary>
                 <xsl:for-each select="$layout-kinds">
                   <xsl:variable name="maximum" as="xs:integer"
                                 select="($theme('style-' || . || '-toc-maximum-level') ! xs:integer(.), 5)[1]"/>
-                  <t:entry key="{.}">
-                    <t:literal>{min(($maximum + 1, 6))}</t:literal>
-                  </t:entry>
+                  <type:pair key="{.}">
+                    <type:int>{min(($maximum + 1, 6))}</type:int>
+                  </type:pair>
                 </xsl:for-each>
-              </t:dictionary>
-            </t:let>
-            <t:if>
-              <t:test>
+              </type:dictionary>
+            </code:let>
+            <code:if>
+              <code:test>
                 <op:in>
-                  <t:variable name="kind"/>
-                  <t:variable name="depths"/>
+                  <code:variable name="kind"/>
+                  <code:variable name="depths"/>
                 </op:in>
-              </t:test>
-              <t:then>
+              </code:test>
+              <code:then>
                 <xsl:if test="$has-layout-styles">
-                  <t:show>
-                    <t:selector>
-                      <t:field name="entry">
-                        <t:variable name="outline"/>
-                      </t:field>
-                    </t:selector>
-                    <tpl:toc-entry method="with">
-                      <t:method name="at">
-                        <t:variable name="chapter-toc-styles"/>
-                        <t:variable name="kind"/>
-                      </t:method>
-                    </tpl:toc-entry>
-                  </t:show>
+                  <code:show>
+                    <code:selector>
+                      <code:field name="entry">
+                        <code:variable name="outline"/>
+                      </code:field>
+                    </code:selector>
+                    <code:method name="with">
+                      <code:variable name="toc-entry"/>
+                      <code:argument>
+                        <code:method name="at">
+                          <code:variable name="chapter-toc-styles"/>
+                          <code:argument><code:variable name="kind"/></code:argument>
+                        </code:method>
+                      </code:argument>
+                    </code:method>
+                  </code:show>
                 </xsl:if>
-                <std:block>
-                  <t:arg name="above">
+                <layout:block>
+                  <code:argument name="above">
                     <op:add>
-                      <t:length>1em</t:length>
-                      <t:variable name="leading"/>
+                      <type:length>1em</type:length>
+                      <code:variable name="leading"/>
                     </op:add>
-                  </t:arg>
-                  <t:arg name="below">
+                  </code:argument>
+                  <code:argument name="below">
                     <op:add>
-                      <t:length>1em</t:length>
-                      <t:variable name="leading"/>
+                      <type:length>1em</type:length>
+                      <code:variable name="leading"/>
                     </op:add>
-                  </t:arg>
-                  <tpl:topics-in-chapter>
-                    <t:arg name="title">
-                      <t:literal>none</t:literal>
-                    </t:arg>
-                    <t:arg name="depth">
-                      <t:method name="at">
-                        <t:variable name="depths"/>
-                        <t:variable name="kind"/>
-                      </t:method>
-                    </t:arg>
-                  </tpl:topics-in-chapter>
-                </std:block>
-              </t:then>
-            </t:if>
-          </t:code-block>
-        </t:let>
-      </t:group>
+                  </code:argument>
+                  <code:argument>
+                    <tpl:topics-in-chapter>
+                      <code:argument name="title">
+                        <type:none/>
+                      </code:argument>
+                      <code:argument name="depth">
+                        <code:method name="at">
+                          <code:variable name="depths"/>
+                          <code:argument><code:variable name="kind"/></code:argument>
+                        </code:method>
+                      </code:argument>
+                    </tpl:topics-in-chapter>
+                  </code:argument>
+                </layout:block>
+              </code:then>
+            </code:if>
+          </code:block>
+        </code:let>
+      </code:group>
     </xsl:if>
   </xsl:template>
 

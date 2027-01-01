@@ -1,0 +1,8 @@
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:layout="com.elovirta.typst.layout">
+  <code:group>
+    <layout:v><type:length>1cm</type:length></layout:v>
+  </code:group>
+</model:document>

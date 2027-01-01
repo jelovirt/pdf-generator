@@ -69,32 +69,35 @@ The generator works in three steps:
 2. `simplify.xsl` removes arguments and dictionary entries without a value, and rules without arguments.
 3. `ast2typ.xsl` converts the tree to Typst code, and describes the elements.
 
-The elements of the tree are in four namespaces:
+Elements that are also in the syntax tree of the [Typst plug-in](https://github.com/jelovirt/com.elovirta.typst) have the same names, prefixes, and namespaces there. Names are from the [Typst reference](https://typst.app/docs/reference/):
 
 | Prefix | Namespace | Elements |
 |---|---|---|
-| `t` | `http://com.elovirta.pdf/typst` | Syntax and values, such as `t:let`, `t:show`, and `t:length` |
-| `op` | `http://com.elovirta.pdf/typst/operator` | Operators, such as `op:add` and `op:eq` |
-| `std` | `http://com.elovirta.pdf/typst/std` | Calls of functions in the Typst standard library, such as `std:text` |
-| `tpl` | `http://com.elovirta.pdf/typst/template` | Calls of functions that `base.typ` or the generated template defines, such as `tpl:note` |
+| `code` | `com.elovirta.typst.code` | Code, such as `code:let`, `code:show`, and `code:argument` |
+| `type` | `com.elovirta.typst.type` | Values, such as `type:str` and `type:length` |
+| `op` | `com.elovirta.typst.operator` | Operators, such as `op:add` and `op:eq` |
+| `foundations`, `model`, `text`, `layout`, `visualize`, `introspection` | `com.elovirta.typst.` and the prefix | Calls of functions in the Typst library with the same name, such as `text:text` |
+| `tpl` | `com.elovirta.typst.template` | Calls of functions that `base.typ` or the generated template defines, such as `tpl:topic-fields` |
 
-A function name without a call is `t:variable`, and access to a field is `t:field`. For example, this is `show figure.caption: set text(size: 9pt)`:
+Functions and variables in the stylesheets are not a part of the tree. Those that only this plug-in has are in the `http://com.elovirta.pdf/typst` namespace, with the prefix `t`, such as `t:style()`.
+
+A function name without a call is `code:variable`, and access to a field is `code:field`. For example, this is `show figure.caption: set text(size: 9pt)`:
 
 ```xml
-<t:show>
-  <t:selector>
-    <t:field name="caption">
-      <t:variable name="figure"/>
-    </t:field>
-  </t:selector>
-  <t:set>
-    <std:text>
-      <t:arg name="size">
-        <t:length>9pt</t:length>
-      </t:arg>
-    </std:text>
-  </t:set>
-</t:show>
+<code:show>
+  <code:selector>
+    <code:field name="caption">
+      <code:variable name="figure"/>
+    </code:field>
+  </code:selector>
+  <code:set>
+    <text:text>
+      <code:argument name="size">
+        <type:length>9pt</type:length>
+      </code:argument>
+    </text:text>
+  </code:set>
+</code:show>
 ```
 
 Functions that are the same in all templates are in `functions.xsl`. The tree has no elements for Typst code as text, so add an element to `ast2typ.xsl` if you need syntax that it doesn't have.

@@ -1,5 +1,7 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
-  <t:group>
-    <op:add><t:variable name="a"/><t:variable name="b"/><t:variable name="c"/></op:add>
-  </t:group>
-</t:document>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model">
+  <code:group>
+    <op:add><code:variable name="a"/><code:variable name="b"/><code:variable name="c"/></op:add>
+  </code:group>
+</model:document>
