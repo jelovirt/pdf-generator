@@ -1,117 +1,126 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst"
-            xmlns:op="http://com.elovirta.pdf/typst/operator"
-            xmlns:std="http://com.elovirta.pdf/typst/std"
-            xmlns:tpl="http://com.elovirta.pdf/typst/template">
-  <t:group>
-    <t:comment>Values</t:comment>
-    <t:import src="base.typ"/>
-    <t:let name="string"><t:string>"a\b"
-c</t:string></t:let>
-    <t:let name="colors"><t:array><t:color>#abc</t:color><t:color>black</t:color><t:color>rgb(1, 2, 3)</t:color></t:array></t:let>
-    <t:let name="one-item"><t:array><t:length>1pt</t:length></t:array></t:let>
-    <t:let name="empty-array"><t:array/></t:let>
-    <t:let name="empty-dictionary"><t:dictionary/></t:let>
-    <t:let name="lines">
-      <t:dictionary break="true">
-        <t:entry key="a"><t:array break="true"><t:literal>1</t:literal></t:array></t:entry>
-        <t:entry key="b"><t:dictionary/></t:entry>
-      </t:dictionary>
-    </t:let>
-  </t:group>
-  <t:group>
-    <t:let name="no-parameters"><t:params/><t:content><t:variable name="it"/> (<t:field name="dest"><t:variable name="it"/></t:field>)</t:content></t:let>
-    <t:let name="parameters">
-      <t:params>
-        <t:param name="title"><t:content/></t:param>
-        <t:param name="fields" spread="true"/>
-      </t:params>
-      <t:code-block>
-        <t:group>
-          <t:let name="local"><t:literal>none</t:literal></t:let>
-          <t:set><std:text><t:arg name="size"><t:length>1em + 2pt</t:length></t:arg></std:text></t:set>
-        </t:group>
-        <t:group>
-          <t:if>
-            <t:test><op:eq><t:variable name="local"/><t:literal>none</t:literal></op:eq></t:test>
-            <t:then><std:v><t:length>1cm</t:length></std:v></t:then>
-            <t:else><t:variable name="title"/></t:else>
-          </t:if>
-          <t:if>
-            <t:test><op:in><t:string>a</t:string><t:variable name="fields"/></op:in></t:test>
-            <t:then><t:literal>1</t:literal></t:then>
-            <t:else>
-              <t:if>
-                <t:test><op:gt><t:variable name="count"/><t:literal>0</t:literal></op:gt></t:test>
-                <t:then><t:literal>2</t:literal></t:then>
-              </t:if>
-            </t:else>
-          </t:if>
-          <t:if inline="true">
-            <t:test>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:foundations="com.elovirta.typst.foundations"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:text="com.elovirta.typst.text"
+                xmlns:layout="com.elovirta.typst.layout"
+                xmlns:visualize="com.elovirta.typst.visualize"
+                xmlns:introspection="com.elovirta.typst.introspection">
+  <code:group>
+    <code:comment>Values</code:comment>
+    <code:import source="base.typ"/>
+    <code:let name="string"><type:str>"a\b"
+c</type:str></code:let>
+    <code:let name="colors"><type:array><visualize:rgb><code:argument><type:str>#abc</type:str></code:argument></visualize:rgb><code:variable name="black"/><visualize:rgb><code:argument><type:int>1</type:int></code:argument><code:argument><type:int>2</type:int></code:argument><code:argument><type:int>3</type:int></code:argument></visualize:rgb></type:array></code:let>
+    <code:let name="cmyk"><visualize:cmyk><code:argument><type:ratio>10%</type:ratio></code:argument><code:argument><type:float>0.5</type:float></code:argument></visualize:cmyk></code:let>
+    <code:let name="inset"><type:relative>10mm + 20%</type:relative></code:let>
+    <code:let name="markup"><type:content>- *a* [b]</type:content></code:let>
+    <code:let name="default"><type:auto/></code:let>
+    <code:let name="one-item"><type:array><type:length>1pt</type:length></type:array></code:let>
+    <code:let name="empty-array"><type:array/></code:let>
+    <code:let name="empty-dictionary"><type:dictionary/></code:let>
+    <code:let name="lines">
+      <type:dictionary break-items="true">
+        <type:pair key="a"><type:array break-items="true"><type:int>1</type:int></type:array></type:pair>
+        <type:pair key="b"><type:dictionary/></type:pair>
+      </type:dictionary>
+    </code:let>
+  </code:group>
+  <code:group>
+    <code:let name="no-parameters"><code:parameters/><type:content><code:variable name="it"/> (<code:field name="dest"><code:variable name="it"/></code:field>)</type:content></code:let>
+    <code:let name="parameters">
+      <code:parameters>
+        <code:parameter name="title"><type:content/></code:parameter>
+        <code:parameter name="fields" spread="true"/>
+      </code:parameters>
+      <code:block>
+        <code:group>
+          <code:let name="local"><type:none/></code:let>
+          <code:set><text:text><code:argument name="size"><type:length>1em + 2pt</type:length></code:argument></text:text></code:set>
+        </code:group>
+        <code:group>
+          <code:if>
+            <code:test><op:eq><code:variable name="local"/><type:none/></op:eq></code:test>
+            <code:then><layout:v><code:argument><type:length>1cm</type:length></code:argument></layout:v></code:then>
+            <code:else><code:variable name="title"/></code:else>
+          </code:if>
+          <code:if>
+            <code:test><op:in><type:str>a</type:str><code:variable name="fields"/></op:in></code:test>
+            <code:then><type:int>1</type:int></code:then>
+            <code:else>
+              <code:if>
+                <code:test><op:gt><code:variable name="count"/><type:int>0</type:int></op:gt></code:test>
+                <code:then><type:int>2</type:int></code:then>
+              </code:if>
+            </code:else>
+          </code:if>
+          <code:if inline="true">
+            <code:test>
               <op:and>
-                <op:ne><t:variable name="local"/><t:literal>none</t:literal></op:ne>
-                <t:variable name="enabled"/>
+                <op:ne><code:variable name="local"/><type:none/></op:ne>
+                <code:variable name="enabled"/>
               </op:and>
-            </t:test>
-            <t:then><t:return><t:variable name="title"/></t:return></t:then>
-          </t:if>
-        </t:group>
-      </t:code-block>
-    </t:let>
-  </t:group>
-  <t:group>
-    <t:show><t:selector><t:label name="dita:note"/></t:selector><t:variable name="underline"/></t:show>
-    <t:show><t:selector><t:field name="caption"><t:variable name="figure"/></t:field></t:selector><t:set><std:par><t:arg name="leading"><t:length>1em</t:length></t:arg></std:par></t:set></t:show>
-    <t:show>
-      <t:selector><std:figure method="where"><t:arg name="kind"><t:variable name="table"/></t:arg></std:figure></t:selector>
-      <t:function>
-        <t:params><t:param name="it"/></t:params>
-        <t:code-block inline="true">
-          <t:set><std:cell><t:arg name="fill"><t:color>white</t:color></t:arg></std:cell></t:set>
-          <t:variable name="it"/>
-        </t:code-block>
-      </t:function>
-    </t:show>
-  </t:group>
-  <t:group>
-    <t:let name="total"><op:add><t:length>1pt</t:length><t:variable name="leading"/></op:add></t:let>
-    <t:let name="nested">
+            </code:test>
+            <code:then><code:return><code:variable name="title"/></code:return></code:then>
+          </code:if>
+        </code:group>
+      </code:block>
+    </code:let>
+  </code:group>
+  <code:group>
+    <code:show><code:selector><type:label>dita:note</type:label></code:selector><code:variable name="underline"/></code:show>
+    <code:show><code:selector><code:field name="caption"><code:variable name="figure"/></code:field></code:selector><code:set><model:par><code:argument name="leading"><type:length>1em</type:length></code:argument></model:par></code:set></code:show>
+    <code:show>
+      <code:selector><code:method name="where"><code:variable name="figure"/><code:argument name="kind"><code:variable name="table"/></code:argument></code:method></code:selector>
+      <code:function>
+        <code:parameter name="it"/>
+        <code:block inline="true">
+          <code:set><model:table.cell><code:argument name="fill"><code:variable name="white"/></code:argument></model:table.cell></code:set>
+          <code:variable name="it"/>
+        </code:block>
+      </code:function>
+    </code:show>
+  </code:group>
+  <code:group>
+    <code:let name="total"><op:add><type:length>1pt</type:length><code:variable name="leading"/></op:add></code:let>
+    <code:let name="nested">
       <op:subtract>
-        <op:add><t:variable name="a"/><t:variable name="b"/></op:add>
-        <op:add><t:variable name="c"/><t:variable name="d"/></op:add>
+        <op:add><code:variable name="a"/><code:variable name="b"/></op:add>
+        <op:add><code:variable name="c"/><code:variable name="d"/></op:add>
       </op:subtract>
-    </t:let>
-    <t:let name="is-sum-zero">
+    </code:let>
+    <code:let name="is-sum-zero">
       <op:eq>
-        <op:and><t:variable name="a"/><t:variable name="b"/></op:and>
-        <op:add><t:variable name="c"/><t:variable name="d"/></op:add>
+        <op:and><code:variable name="a"/><code:variable name="b"/></op:and>
+        <op:add><code:variable name="c"/><code:variable name="d"/></op:add>
       </op:eq>
-    </t:let>
-    <t:let>
-      <t:pattern><t:variable name="first"/><t:variable name="second"/></t:pattern>
-      <std:calc.min><t:spread><t:variable name="numbers"/></t:spread></std:calc.min>
-    </t:let>
-    <t:let name="length">
-      <t:method name="len"><op:add><t:variable name="a"/><t:variable name="b"/></op:add></t:method>
-    </t:let>
-    <t:let name="drawn">
-      <t:call>
-        <t:method name="at"><t:variable name="style"/><t:string>draw</t:string></t:method>
-        <t:variable name="it"/>
-      </t:call>
-    </t:let>
-    <t:let name="by-type">
-      <t:function>
-        <t:params><t:param name="type"/></t:params>
-        <t:method name="at">
-          <t:dictionary><t:entry key="tip"><t:color>#fff</t:color></t:entry></t:dictionary>
-          <t:variable name="type"/>
-          <t:arg name="default"><t:literal>none</t:literal></t:arg>
-        </t:method>
-      </t:function>
-    </t:let>
-    <t:let name="page-number"><t:context><std:counter.display/></t:context></t:let>
-    <t:let name="spread"><t:function><t:params><t:param name="args" spread="true"/></t:params><t:literal>none</t:literal></t:function></t:let>
-    <t:let name="note"><tpl:note method="with" break="true"><t:arg name="inset"><t:length>0pt</t:length></t:arg></tpl:note></t:let>
-  </t:group>
-</t:document>
+    </code:let>
+    <code:let>
+      <code:pattern><code:variable name="first"/><code:variable name="second"/></code:pattern>
+      <foundations:calc.min><code:argument spread="true"><code:variable name="numbers"/></code:argument></foundations:calc.min>
+    </code:let>
+    <code:let name="length">
+      <code:method name="len"><op:add><code:variable name="a"/><code:variable name="b"/></op:add></code:method>
+    </code:let>
+    <code:let name="drawn">
+      <code:call>
+        <code:method name="at"><code:variable name="style"/><code:argument><type:str>draw</type:str></code:argument></code:method>
+        <code:argument><code:variable name="it"/></code:argument>
+      </code:call>
+    </code:let>
+    <code:let name="by-type">
+      <code:function>
+        <code:parameter name="type"/>
+        <code:method name="at">
+          <type:dictionary><type:pair key="tip"><visualize:rgb><code:argument><type:str>#fff</type:str></code:argument></visualize:rgb></type:pair></type:dictionary>
+          <code:argument><code:variable name="type"/></code:argument>
+          <code:argument name="default"><type:none/></code:argument>
+        </code:method>
+      </code:function>
+    </code:let>
+    <code:let name="page-number"><code:context><introspection:counter.display/></code:context></code:let>
+    <code:let name="spread"><code:function><code:parameter name="args" spread="true"/><type:none/></code:function></code:let>
+    <code:let name="note"><code:method name="with" break-items="true"><code:variable name="note"/><code:argument name="inset"><type:length>0pt</type:length></code:argument></code:method></code:let>
+  </code:group>
+</model:document>

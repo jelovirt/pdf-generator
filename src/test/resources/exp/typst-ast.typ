@@ -2,6 +2,10 @@
 #import "base.typ": *
 #let string = "\"a\\b\"\nc"
 #let colors = (rgb("#abc"), black, rgb(1, 2, 3))
+#let cmyk = cmyk(10%, 0.5)
+#let inset = 10mm + 20%
+#let markup = [\- \*a\* \[b\]]
+#let default = auto
 #let one-item = (1pt,)
 #let empty-array = ()
 #let empty-dictionary = (:)

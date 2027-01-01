@@ -3,8 +3,12 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
-                xmlns:op="http://com.elovirta.pdf/typst/operator"
-                xmlns:tpl="http://com.elovirta.pdf/typst/template"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:visualize="com.elovirta.typst.visualize"
+                xmlns:tpl="com.elovirta.typst.template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -42,39 +46,38 @@
                         }) => map:merge()"/>
 
   <xsl:template match=".[. instance of map(*)]">
-    <xsl:variable name="definitions" as="element(t:group)*">
-      <xsl:variable name="groups" as="element(t:group)*">
-        <xsl:call-template name="definitions"/>
-      </xsl:variable>
-      <xsl:apply-templates select="$groups" mode="use-variables"/>
+    <xsl:variable name="definitions" as="element(code:group)*">
+      <xsl:call-template name="definitions"/>
     </xsl:variable>
-    <xsl:variable name="document" as="element(t:document)">
-      <t:document>
-        <t:group>
-          <t:comment>Generated from a theme file by the com.elovirta.pdf plug-in.</t:comment>
-          <t:import src="base.typ"/>
-        </t:group>
+    <xsl:variable name="document" as="element(model:document)">
+      <model:document>
+        <code:group>
+          <code:comment>Generated from a theme file by the com.elovirta.pdf plug-in.</code:comment>
+          <code:import source="base.typ"/>
+        </code:group>
         <xsl:where-populated>
-          <t:group>
-            <xsl:sequence select="$theme-variables[@name = $definitions//t:variable/@name]"/>
-          </t:group>
+          <code:group>
+            <xsl:variable name="used" select="$definitions//(type:array | visualize:*) ! t:theme-variable(.)/@name"
+                          as="attribute()*"/>
+            <xsl:sequence select="$theme-variables[@name = $used]"/>
+          </code:group>
         </xsl:where-populated>
-        <xsl:sequence select="$definitions"/>
-      </t:document>
+        <xsl:apply-templates select="$definitions" mode="use-variables"/>
+      </model:document>
     </xsl:variable>
     <xsl:apply-templates select="$document" mode="typst"/>
     <xsl:text>&#xA;</xsl:text>
   </xsl:template>
 
   <!-- All definitions of the template, simplified. -->
-  <xsl:template name="definitions" as="element(t:group)*">
-    <xsl:variable name="theme-function" as="element(t:group)">
+  <xsl:template name="definitions" as="element(code:group)*">
+    <xsl:variable name="theme-function" as="element(code:group)">
       <xsl:call-template name="theme-function"/>
     </xsl:variable>
-    <xsl:variable name="groups" as="element(t:group)*">
+    <xsl:variable name="groups" as="element(code:group)*">
       <xsl:call-template name="common-variables"/>
       <xsl:sequence select="
-        $indented-function[$theme-function//tpl:indented],
+        $indented-function[$theme-function//code:variable/@name = 'indented'],
         $margin-block-function[$theme-function//tpl:margin-block]"/>
       <xsl:call-template name="title-number"/>
       <xsl:call-template name="title-styles"/>
@@ -126,7 +129,7 @@
       <xsl:for-each select="$content?*">
         <xsl:choose>
           <xsl:when test=".?kind eq 'text'">
-            <t:string>{.?value}</t:string>
+            <type:str>{.?value}</type:str>
           </xsl:when>
           <xsl:when test=".?kind eq 'field' and map:contains($fields, .?value)">
             <xsl:sequence select="$fields(.?value)"/>
@@ -137,7 +140,7 @@
         </xsl:choose>
       </xsl:for-each>
       <xsl:on-empty>
-        <t:literal>none</t:literal>
+        <type:none/>
       </xsl:on-empty>
     </xsl:variable>
     <xsl:iterate select="tail($parts)">
@@ -160,9 +163,9 @@
                             'appendix-number', 'part', 'part-title', 'part-number', 'chapter-or-part-or-appendix',
                             'folio', 'page-number', 'page-count', 'folio-with-total', 'year'">
         <xsl:map-entry key=".">
-          <t:field name="{.}">
-            <t:variable name="fields"/>
-          </t:field>
+          <code:field name="{.}">
+            <code:variable name="fields"/>
+          </code:field>
         </xsl:map-entry>
       </xsl:for-each>
     </xsl:map>
@@ -177,82 +180,82 @@
   <xsl:variable name="body-indent" select="(t:length-value($body/@start-indent), $t:zero)[1]" as="map(*)"/>
   <xsl:variable name="has-indent" select="not(t:is-zero($body-indent))" as="xs:boolean"/>
 
-  <xsl:template name="common-variables" as="element(t:group)">
-    <t:group>
-      <t:comment>Space between lines of text.</t:comment>
-      <t:let name="leading">
-        <t:length>{(t:leading($body) ! t:format-length(.), '0.65em')[1]}</t:length>
-      </t:let>
+  <xsl:template name="common-variables" as="element(code:group)">
+    <code:group>
+      <code:comment>Space between lines of text.</code:comment>
+      <code:let name="leading">
+        <xsl:apply-templates select="(t:leading($body), map{ 'em': 0.65 })[1]" mode="length"/>
+      </code:let>
       <xsl:if test="$has-indent">
-        <t:comment>Distance of the text from the left page margin. Titles start at the margin.</t:comment>
-        <t:let name="body-indent">
-          <t:length>{t:format-length($body-indent)}</t:length>
-        </t:let>
+        <code:comment>Distance of the text from the left page margin. Titles start at the margin.</code:comment>
+        <code:let name="body-indent">
+          <xsl:apply-templates select="$body-indent" mode="length"/>
+        </code:let>
       </xsl:if>
       <xsl:if test="$has-title-font">
-        <t:comment>Font of titles, captions, and the title page, if they have no font of their own.</t:comment>
-        <t:let name="title-font">
+        <code:comment>Font of titles, captions, and the title page, if they have no font of their own.</code:comment>
+        <code:let name="title-font">
           <xsl:apply-templates select="'sans-serif'" mode="font"/>
-        </t:let>
+        </code:let>
       </xsl:if>
-    </t:group>
+    </code:group>
   </xsl:template>
 
   <!-- ===== Theme function ===== -->
 
-  <xsl:template name="theme-function" as="element(t:group)">
-    <xsl:variable name="group" as="element(t:group)">
-      <t:group>
-        <t:let name="theme">
-          <t:params>
-            <t:param name="body"/>
-          </t:params>
-          <t:code-block>
-            <t:group>
+  <xsl:template name="theme-function" as="element(code:group)">
+    <xsl:variable name="group" as="element(code:group)">
+      <code:group>
+        <code:let name="theme">
+          <code:parameters>
+            <code:parameter name="body"/>
+          </code:parameters>
+          <code:block>
+            <code:group>
               <xsl:call-template name="page-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="body-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="title-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="toc-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="labeled-blocks">
                 <xsl:with-param name="names" select="'shortdesc'"/>
               </xsl:call-template>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="list-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="other-block-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="note-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="code-block-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="figure-rules"/>
               <xsl:call-template name="table-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="inline-element-rules"/>
-            </t:group>
-            <t:group>
+            </code:group>
+            <code:group>
               <xsl:call-template name="link-rules"/>
-            </t:group>
-            <t:group>
-              <t:variable name="body"/>
-            </t:group>
-          </t:code-block>
-        </t:let>
-      </t:group>
+            </code:group>
+            <code:group>
+              <code:variable name="body"/>
+            </code:group>
+          </code:block>
+        </code:let>
+      </code:group>
     </xsl:variable>
     <xsl:apply-templates select="$group" mode="simplify"/>
   </xsl:template>
@@ -260,7 +263,7 @@
   <!-- ===== Variables ===== -->
 
   <!-- Colors and lists of fonts that the theme has in its own variables, such as brand-color-primary. -->
-  <xsl:variable name="theme-variables" as="element(t:let)*">
+  <xsl:variable name="theme-variables" as="element(code:let)*">
     <xsl:for-each select="map:keys($theme)[matches(., '^[a-zA-Z][\w\-]*$')][not(matches(., $reserved-keys))]
                                           [$theme(.) instance of xs:string]">
       <xsl:sort select="."/>
@@ -275,10 +278,10 @@
           </xsl:when>
         </xsl:choose>
       </xsl:variable>
-      <xsl:if test="$definition[self::t:array or self::t:color[not(. = ('black', 'white'))]]">
-        <t:let name="{.}">
+      <xsl:if test="$definition[self::type:array or self::visualize:*]">
+        <code:let name="{.}">
           <xsl:sequence select="$definition"/>
-        </t:let>
+        </code:let>
       </xsl:if>
     </xsl:for-each>
   </xsl:variable>
@@ -287,13 +290,17 @@
   <xsl:variable name="reserved-keys" as="xs:string"
                 select="'^(style|page|header|footer|cover|body|index|blank|force|chapter|part|appendix|table|extends)(-|$)'"/>
 
+  <!-- Get the variable that has a value. -->
+  <xsl:function name="t:theme-variable" as="element(code:let)?">
+    <xsl:param name="value" as="element()"/>
+    <xsl:sequence select="$theme-variables[deep-equal(*, $value)][1]"/>
+  </xsl:function>
+
   <!-- Replace values that are the same as the value of a variable with its name. -->
   <xsl:mode name="use-variables" on-no-match="shallow-copy"/>
 
-  <xsl:template match="t:color[. = $theme-variables/t:color] |
-                       t:array[$theme-variables/t:array[deep-equal(., current())]]"
-                mode="use-variables">
-    <t:variable name="{$theme-variables[deep-equal(*, current())][1]/@name}"/>
+  <xsl:template match="(type:array | visualize:*)[t:theme-variable(.)]" mode="use-variables">
+    <code:variable name="{t:theme-variable(.)/@name}"/>
   </xsl:template>
 
   <!-- ===== Template ===== -->
@@ -301,117 +308,119 @@
   <xsl:variable name="starts-on-odd-page" as="xs:boolean"
                 select="$theme ?force-page-count = 'even' or $has-mirrored-margins"/>
 
-  <xsl:template name="document-template" as="element(t:group)">
-    <t:group>
-      <t:let name="document-template">
-        <tpl:document-template method="with" break="true">
-          <t:arg name="theme">
-            <t:variable name="theme"/>
-          </t:arg>
+  <xsl:template name="document-template" as="element(code:group)">
+    <code:group>
+      <code:let name="document-template">
+        <code:method name="with" break-items="true">
+          <code:variable name="document-template"/>
+          <code:argument name="theme">
+            <code:variable name="theme"/>
+          </code:argument>
           <xsl:if test="$has-cover-styles or $has-title-font">
-            <t:arg name="title-page">
-              <t:variable name="title-page"/>
-            </t:arg>
+            <code:argument name="title-page">
+              <code:variable name="title-page"/>
+            </code:argument>
           </xsl:if>
-          <t:arg name="chapter-title">
+          <code:argument name="chapter-title">
             <xsl:call-template name="chapter-label">
               <xsl:with-param name="numbered" as="element()">
-                <t:content>
-                  <t:field name="label">
-                    <t:variable name="it"/>
-                  </t:field>
+                <type:content>
+                  <code:field name="label">
+                    <code:variable name="it"/>
+                  </code:field>
                   <xsl:text> </xsl:text>
-                  <t:field name="title">
-                    <t:variable name="it"/>
-                  </t:field>
-                </t:content>
+                  <code:field name="title">
+                    <code:variable name="it"/>
+                  </code:field>
+                </type:content>
               </xsl:with-param>
               <xsl:with-param name="unnumbered" as="element()">
-                <t:field name="title">
-                  <t:variable name="it"/>
-                </t:field>
+                <code:field name="title">
+                  <code:variable name="it"/>
+                </code:field>
               </xsl:with-param>
               <xsl:with-param name="default" as="element()">
                 <tpl:chapter-title>
-                  <t:variable name="it"/>
+                  <code:argument><code:variable name="it"/></code:argument>
                 </tpl:chapter-title>
               </xsl:with-param>
             </xsl:call-template>
-          </t:arg>
-          <t:arg name="chapter-prefix">
+          </code:argument>
+          <code:argument name="chapter-prefix">
             <xsl:call-template name="chapter-label">
               <xsl:with-param name="numbered" as="element()">
-                <t:content>
-                  <t:field name="label">
-                    <t:variable name="it"/>
-                  </t:field>
+                <type:content>
+                  <code:field name="label">
+                    <code:variable name="it"/>
+                  </code:field>
                   <xsl:text> </xsl:text>
-                </t:content>
+                </type:content>
               </xsl:with-param>
               <xsl:with-param name="unnumbered" as="element()">
-                <t:literal>none</t:literal>
+                <type:none/>
               </xsl:with-param>
               <xsl:with-param name="default" as="element()">
                 <tpl:chapter-prefix>
-                  <t:variable name="it"/>
+                  <code:argument><code:variable name="it"/></code:argument>
                 </tpl:chapter-prefix>
               </xsl:with-param>
             </xsl:call-template>
-          </t:arg>
+          </code:argument>
           <xsl:if test="$starts-on-odd-page">
-            <t:arg name="chapter-start">
-              <t:string>odd</t:string>
-            </t:arg>
+            <code:argument name="chapter-start">
+              <type:str>odd</type:str>
+            </code:argument>
           </xsl:if>
           <xsl:if test="$theme ?force-page-count = 'even'">
-            <t:arg name="separate-pages">
-              <t:literal>true</t:literal>
-            </t:arg>
+            <code:argument name="separate-pages">
+              <type:bool>true</type:bool>
+            </code:argument>
           </xsl:if>
           <xsl:if test="($theme ?style-fig-caption-number, $theme ?style-table-caption-number) = 'chapter'">
-            <t:arg name="restart-figures">
-              <t:literal>true</t:literal>
-            </t:arg>
+            <code:argument name="restart-figures">
+              <type:bool>true</type:bool>
+            </code:argument>
           </xsl:if>
-          <t:arg name="code-font">
+          <code:argument name="code-font">
             <xsl:sequence select="$code-font"/>
-          </t:arg>
-          <t:arg name="code-block-font">
+          </code:argument>
+          <code:argument name="code-block-font">
             <xsl:sequence select="$code-block-font"/>
-          </t:arg>
-        </tpl:document-template>
-      </t:let>
-    </t:group>
+          </code:argument>
+        </code:method>
+      </code:let>
+    </code:group>
   </xsl:template>
 
-  <xsl:template name="other-functions" as="element(t:group)">
-    <t:group>
+  <xsl:template name="other-functions" as="element(code:group)">
+    <code:group>
       <xsl:for-each select="$theme ?style-menucascade-separator-content">
-        <t:let name="menu-separator">
-          <t:params/>
+        <code:let name="menu-separator">
+          <code:parameters/>
           <xsl:call-template name="content">
             <xsl:with-param name="content" select="."/>
           </xsl:call-template>
-        </t:let>
+        </code:let>
       </xsl:for-each>
       <xsl:if test="$theme ?style-link-link-page-number = false()">
-        <t:let name="page-reference">
-          <t:params>
-            <t:param name="args" spread="true"/>
-          </t:params>
-          <t:literal>none</t:literal>
-        </t:let>
+        <code:let name="page-reference">
+          <code:parameters>
+            <code:parameter name="args" spread="true"/>
+          </code:parameters>
+          <type:none/>
+        </code:let>
       </xsl:if>
       <xsl:for-each select="$theme ?index-column-count">
-        <t:let name="index-list">
-          <tpl:index-list method="with">
-            <t:arg name="columns">
-              <t:literal>{.}</t:literal>
-            </t:arg>
-          </tpl:index-list>
-        </t:let>
+        <code:let name="index-list">
+          <code:method name="with">
+            <code:variable name="index-list"/>
+            <code:argument name="columns">
+              <type:int>{.}</type:int>
+            </code:argument>
+          </code:method>
+        </code:let>
       </xsl:for-each>
-    </t:group>
+    </code:group>
   </xsl:template>
 
 </xsl:stylesheet>

@@ -3,8 +3,10 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:map="http://www.w3.org/2005/xpath-functions/map"
                 xmlns:t="http://com.elovirta.pdf/typst"
-                xmlns:op="http://com.elovirta.pdf/typst/operator"
-                xmlns:tpl="http://com.elovirta.pdf/typst/template"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:tpl="com.elovirta.typst.template"
                 exclude-result-prefixes="xs map"
                 expand-text="yes">
 
@@ -14,7 +16,7 @@
                 select="'note', 'notice', 'tip', 'fastpath', 'restriction', 'important', 'remember', 'attention', 'caution',
                         'danger', 'warning', 'trouble', 'other'"/>
 
-  <xsl:template name="note-rules" as="element(t:show)*">
+  <xsl:template name="note-rules" as="element(code:show)*">
     <!-- The note function draws the background and the borders. -->
     <xsl:variable name="note" as="element(style)">
       <style>
@@ -27,17 +29,17 @@
       </style>
     </xsl:variable>
     <xsl:apply-templates select="$note" mode="block-rules">
-      <xsl:with-param name="selector" as="element(t:selector)">
-        <t:selector>
-          <t:label name="dita:note"/>
-        </t:selector>
+      <xsl:with-param name="selector" as="element(code:selector)">
+        <code:selector>
+          <type:label>dita:note</type:label>
+        </code:selector>
       </xsl:with-param>
     </xsl:apply-templates>
     <xsl:apply-templates select="$label" mode="inline-rules">
-      <xsl:with-param name="selector" as="element(t:selector)">
-        <t:selector>
-          <t:label name="dita:note-label"/>
-        </t:selector>
+      <xsl:with-param name="selector" as="element(code:selector)">
+        <code:selector>
+          <type:label>dita:note-label</type:label>
+        </code:selector>
       </xsl:with-param>
     </xsl:apply-templates>
     <xsl:call-template name="labeled-blocks">
@@ -46,49 +48,47 @@
   </xsl:template>
 
   <!-- Function that gets a note type, and returns a value. The result is empty if no type has one. -->
-  <xsl:template name="by-note-type" as="element(t:function)?">
+  <xsl:template name="by-note-type" as="element(code:function)?">
     <!-- Values of note types. -->
-    <xsl:param name="types" as="element(t:entry)*"/>
+    <xsl:param name="types" as="element(type:pair)*"/>
     <!-- Value of the types that have no value of their own. -->
     <xsl:param name="common" as="element()?"/>
     <!-- Value if there is no common value. -->
     <xsl:param name="default" as="element()"/>
-    <xsl:variable name="distinct" select="$types[*][not(deep-equal(*, $common))]" as="element(t:entry)*"/>
+    <xsl:variable name="distinct" select="$types[*][not(deep-equal(*, $common))]" as="element(type:pair)*"/>
     <xsl:if test="exists(($distinct, $common))">
-      <t:function>
-        <t:params>
-          <t:param name="type"/>
-        </t:params>
+      <code:function>
+        <code:parameter name="type"/>
         <xsl:choose>
           <xsl:when test="exists($distinct)">
-            <t:method name="at">
-              <t:dictionary>
+            <code:method name="at">
+              <type:dictionary>
                 <xsl:sequence select="$distinct"/>
-              </t:dictionary>
-              <t:variable name="type"/>
-              <t:arg name="default">
+              </type:dictionary>
+              <code:argument><code:variable name="type"/></code:argument>
+              <code:argument name="default">
                 <xsl:sequence select="($common, $default)[1]"/>
-              </t:arg>
-            </t:method>
+              </code:argument>
+            </code:method>
           </xsl:when>
           <xsl:otherwise>
             <xsl:sequence select="$common"/>
           </xsl:otherwise>
         </xsl:choose>
-      </t:function>
+      </code:function>
     </xsl:if>
   </xsl:template>
 
-  <xsl:template name="note-functions" as="element(t:group)?">
-    <xsl:variable name="arguments" as="element(t:arg)*">
+  <xsl:template name="note-functions" as="element(code:group)?">
+    <xsl:variable name="arguments" as="element(code:argument)*">
       <xsl:where-populated>
-        <t:arg name="color">
+        <code:argument name="color">
           <xsl:call-template name="by-note-type">
-            <xsl:with-param name="types" as="element(t:entry)*">
+            <xsl:with-param name="types" as="element(type:pair)*">
               <xsl:for-each select="$note-types">
-                <t:entry key="{.}">
+                <type:pair key="{.}">
                   <xsl:apply-templates select="t:properties('style-note-' || . || '-label')/@color" mode="color"/>
-                </t:entry>
+                </type:pair>
               </xsl:for-each>
             </xsl:with-param>
             <xsl:with-param name="common" as="element()?">
@@ -96,71 +96,73 @@
             </xsl:with-param>
             <xsl:with-param name="default" as="element()">
               <tpl:note-color>
-                <t:variable name="type"/>
+                <code:argument><code:variable name="type"/></code:argument>
               </tpl:note-color>
             </xsl:with-param>
           </xsl:call-template>
-        </t:arg>
-        <t:arg name="fill">
+        </code:argument>
+        <code:argument name="fill">
           <xsl:call-template name="by-note-type">
-            <xsl:with-param name="types" as="element(t:entry)*">
+            <xsl:with-param name="types" as="element(type:pair)*">
               <xsl:for-each select="$note-types">
-                <t:entry key="{.}">
+                <type:pair key="{.}">
                   <xsl:apply-templates select="t:properties('style-note-' || .)/@background-color" mode="color"/>
-                </t:entry>
+                </type:pair>
               </xsl:for-each>
             </xsl:with-param>
             <xsl:with-param name="common" as="element()?">
               <xsl:apply-templates select="t:style('note')/@background-color" mode="color"/>
             </xsl:with-param>
             <xsl:with-param name="default" as="element()">
-              <t:literal>none</t:literal>
+              <type:none/>
             </xsl:with-param>
           </xsl:call-template>
-        </t:arg>
-        <t:arg name="stroke">
+        </code:argument>
+        <code:argument name="stroke">
           <xsl:call-template name="by-note-type">
-            <xsl:with-param name="types" as="element(t:entry)*">
+            <xsl:with-param name="types" as="element(type:pair)*">
               <xsl:for-each select="$note-types">
-                <t:entry key="{.}">
+                <type:pair key="{.}">
                   <xsl:apply-templates select="t:properties('style-note-' || .)" mode="stroke"/>
-                </t:entry>
+                </type:pair>
               </xsl:for-each>
             </xsl:with-param>
             <xsl:with-param name="common" as="element()?">
               <xsl:apply-templates select="t:style('note')" mode="stroke"/>
             </xsl:with-param>
             <xsl:with-param name="default" as="element()">
-              <t:dictionary>
-                <t:entry key="left">
+              <type:dictionary>
+                <type:pair key="left">
                   <op:add>
-                    <t:length>2pt</t:length>
+                    <type:length>2pt</type:length>
                     <tpl:note-color>
-                      <t:variable name="type"/>
+                      <code:argument><code:variable name="type"/></code:argument>
                     </tpl:note-color>
                   </op:add>
-                </t:entry>
-              </t:dictionary>
+                </type:pair>
+              </type:dictionary>
             </xsl:with-param>
           </xsl:call-template>
-        </t:arg>
+        </code:argument>
       </xsl:where-populated>
     </xsl:variable>
     <xsl:if test="exists($arguments)">
-      <t:group>
-        <t:let name="note">
-          <tpl:note method="with" break="true">
+      <code:group>
+        <code:let name="note">
+          <code:method name="with" break-items="true">
+            <code:variable name="note"/>
             <xsl:sequence select="$arguments"/>
-          </tpl:note>
-        </t:let>
-        <t:let name="hazard-statement">
-          <tpl:hazard-statement method="with">
-            <t:arg name="note">
-              <t:variable name="note"/>
-            </t:arg>
-          </tpl:hazard-statement>
-        </t:let>
-      </t:group>
+          </code:method>
+        </code:let>
+        <code:let name="hazard-statement">
+          <code:method name="with">
+            <code:variable name="hazard-statement"/>
+            <code:argument name="note">
+              <code:variable name="note"/>
+            </code:argument>
+          </code:method>
+        </code:let>
+      </code:group>
     </xsl:if>
   </xsl:template>
 

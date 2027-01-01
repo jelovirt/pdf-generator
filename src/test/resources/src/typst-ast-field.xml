@@ -1,17 +1,20 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
-  <t:group>
-    <t:field name="dest"><t:variable name="it"/></t:field>
-    <t:field name="text"><t:field name="body"><t:variable name="it"/></t:field></t:field>
-    <t:field name="foo"><t:dictionary><t:entry key="foo"><t:literal>1</t:literal></t:entry></t:dictionary></t:field>
-    <t:field name="foo"><op:add><t:variable name="a"/><t:variable name="b"/></op:add></t:field>
-    <t:field name="title"><t:method name="first"><t:variable name="items"/></t:method></t:field>
-    <t:method name="at"><t:field name="topics"><t:variable name="styles"/></t:field><t:literal>0</t:literal></t:method>
-    <t:call><t:field name="draw"><t:variable name="style"/></t:field><t:variable name="it"/></t:call>
-    <op:negate><t:field name="size"><t:variable name="it"/></t:field></op:negate>
-    <t:content><t:field name="title"><t:variable name="it"/></t:field> and <t:field name="foo"><op:add><t:variable name="a"/><t:variable name="b"/></op:add></t:field></t:content>
-    <t:method name="bar"><t:method name="bar"><t:variable name="foo"/></t:method></t:method>
-    <t:method name="bar"><t:field name="bar"><t:variable name="foo"/></t:field></t:method>
-    <t:field name="bar"><t:method name="bar"><t:variable name="foo"/></t:method></t:field>
-    <t:method name="bar"><t:method name="bar"><t:variable name="foo"/><t:literal>1</t:literal></t:method><t:literal>2</t:literal></t:method>
-  </t:group>
-</t:document>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model">
+  <code:group>
+    <code:field name="dest"><code:variable name="it"/></code:field>
+    <code:field name="text"><code:field name="body"><code:variable name="it"/></code:field></code:field>
+    <code:field name="foo"><type:dictionary><type:pair key="foo"><type:int>1</type:int></type:pair></type:dictionary></code:field>
+    <code:field name="foo"><op:add><code:variable name="a"/><code:variable name="b"/></op:add></code:field>
+    <code:field name="title"><code:method name="first"><code:variable name="items"/></code:method></code:field>
+    <code:method name="at"><code:field name="topics"><code:variable name="styles"/></code:field><code:argument><type:int>0</type:int></code:argument></code:method>
+    <code:call><code:field name="draw"><code:variable name="style"/></code:field><code:argument><code:variable name="it"/></code:argument></code:call>
+    <op:negate><code:field name="size"><code:variable name="it"/></code:field></op:negate>
+    <type:content><code:field name="title"><code:variable name="it"/></code:field> and <code:field name="foo"><op:add><code:variable name="a"/><code:variable name="b"/></op:add></code:field></type:content>
+    <code:method name="bar"><code:method name="bar"><code:variable name="foo"/></code:method></code:method>
+    <code:method name="bar"><code:field name="bar"><code:variable name="foo"/></code:field></code:method>
+    <code:field name="bar"><code:method name="bar"><code:variable name="foo"/></code:method></code:field>
+    <code:method name="bar"><code:method name="bar"><code:variable name="foo"/><code:argument><type:int>1</type:int></code:argument></code:method><code:argument><type:int>2</type:int></code:argument></code:method>
+  </code:group>
+</model:document>

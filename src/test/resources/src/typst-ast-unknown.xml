@@ -1,5 +1,6 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst">
-  <t:group>
-    <t:let name="size"><t:text/></t:let>
-  </t:group>
-</t:document>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:model="com.elovirta.typst.model">
+  <code:group>
+    <code:let name="size"><code:text/></code:let>
+  </code:group>
+</model:document>

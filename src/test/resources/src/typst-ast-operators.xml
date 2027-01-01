@@ -1,50 +1,53 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
-  <t:group>
-    <op:negate><t:variable name="a"/></op:negate>
-    <op:plus><t:variable name="a"/></op:plus>
-    <op:not><t:variable name="a"/></op:not>
-    <op:multiply><t:variable name="a"/><t:variable name="b"/></op:multiply>
-    <op:divide><t:variable name="a"/><t:variable name="b"/></op:divide>
-    <op:add><t:variable name="a"/><t:variable name="b"/></op:add>
-    <op:subtract><t:variable name="a"/><t:variable name="b"/></op:subtract>
-    <op:eq><t:variable name="a"/><t:variable name="b"/></op:eq>
-    <op:ne><t:variable name="a"/><t:variable name="b"/></op:ne>
-    <op:lt><t:variable name="a"/><t:variable name="b"/></op:lt>
-    <op:le><t:variable name="a"/><t:variable name="b"/></op:le>
-    <op:gt><t:variable name="a"/><t:variable name="b"/></op:gt>
-    <op:ge><t:variable name="a"/><t:variable name="b"/></op:ge>
-    <op:in><t:variable name="a"/><t:variable name="b"/></op:in>
-    <op:not-in><t:variable name="a"/><t:variable name="b"/></op:not-in>
-    <op:and><t:variable name="a"/><t:variable name="b"/></op:and>
-    <op:or><t:variable name="a"/><t:variable name="b"/></op:or>
-    <op:assign><t:variable name="a"/><t:variable name="b"/></op:assign>
-    <op:add-assign><t:variable name="a"/><t:variable name="b"/></op:add-assign>
-    <op:subtract-assign><t:variable name="a"/><t:variable name="b"/></op:subtract-assign>
-    <op:multiply-assign><t:variable name="a"/><t:variable name="b"/></op:multiply-assign>
-    <op:divide-assign><t:variable name="a"/><t:variable name="b"/></op:divide-assign>
-  </t:group>
-  <t:group>
-    <op:add><op:add><t:variable name="a"/><t:variable name="b"/></op:add><t:variable name="c"/></op:add>
-    <op:add><t:variable name="a"/><op:add><t:variable name="b"/><t:variable name="c"/></op:add></op:add>
-    <op:negate><op:add><t:variable name="a"/><t:variable name="b"/></op:add></op:negate>
-    <op:negate><op:negate><t:variable name="a"/></op:negate></op:negate>
-    <op:add><op:negate><t:variable name="a"/></op:negate><t:variable name="b"/></op:add>
-    <op:subtract><t:variable name="a"/><op:negate><t:variable name="b"/></op:negate></op:subtract>
-    <op:subtract><t:variable name="a"/><op:subtract><t:variable name="b"/><t:variable name="c"/></op:subtract></op:subtract>
-    <op:subtract><op:subtract><t:variable name="a"/><t:variable name="b"/></op:subtract><t:variable name="c"/></op:subtract>
-    <op:multiply><op:add><t:variable name="a"/><t:variable name="b"/></op:add><t:variable name="c"/></op:multiply>
-    <op:add><op:multiply><t:variable name="a"/><t:variable name="b"/></op:multiply><t:variable name="c"/></op:add>
-    <op:not><op:and><t:variable name="a"/><t:variable name="b"/></op:and></op:not>
-    <op:and><op:not><t:variable name="a"/></op:not><t:variable name="b"/></op:and>
-    <op:not><op:in><t:variable name="a"/><t:variable name="b"/></op:in></op:not>
-    <op:eq><op:not><t:variable name="a"/></op:not><t:variable name="b"/></op:eq>
-    <op:or><op:and><t:variable name="a"/><t:variable name="b"/></op:and><t:variable name="c"/></op:or>
-    <op:and><op:or><t:variable name="a"/><t:variable name="b"/></op:or><t:variable name="c"/></op:and>
-    <op:subtract><t:variable name="a"/><t:length>1em + 2pt</t:length></op:subtract>
-    <op:negate><t:length>-1pt</t:length></op:negate>
-    <t:method name="abs"><op:negate><t:variable name="a"/></op:negate></t:method>
-    <t:method name="pt"><t:length>-1pt</t:length></t:method>
-    <op:eq><t:function><t:params><t:param name="x"/></t:params><t:variable name="x"/></t:function><t:variable name="a"/></op:eq>
-    <t:content><op:add><t:variable name="a"/><t:variable name="b"/></op:add> and <t:length>-1pt</t:length></t:content>
-  </t:group>
-</t:document>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model">
+  <code:group>
+    <op:negate><code:variable name="a"/></op:negate>
+    <op:plus><code:variable name="a"/></op:plus>
+    <op:not><code:variable name="a"/></op:not>
+    <op:multiply><code:variable name="a"/><code:variable name="b"/></op:multiply>
+    <op:divide><code:variable name="a"/><code:variable name="b"/></op:divide>
+    <op:add><code:variable name="a"/><code:variable name="b"/></op:add>
+    <op:subtract><code:variable name="a"/><code:variable name="b"/></op:subtract>
+    <op:eq><code:variable name="a"/><code:variable name="b"/></op:eq>
+    <op:ne><code:variable name="a"/><code:variable name="b"/></op:ne>
+    <op:lt><code:variable name="a"/><code:variable name="b"/></op:lt>
+    <op:le><code:variable name="a"/><code:variable name="b"/></op:le>
+    <op:gt><code:variable name="a"/><code:variable name="b"/></op:gt>
+    <op:ge><code:variable name="a"/><code:variable name="b"/></op:ge>
+    <op:in><code:variable name="a"/><code:variable name="b"/></op:in>
+    <op:not-in><code:variable name="a"/><code:variable name="b"/></op:not-in>
+    <op:and><code:variable name="a"/><code:variable name="b"/></op:and>
+    <op:or><code:variable name="a"/><code:variable name="b"/></op:or>
+    <op:assign><code:variable name="a"/><code:variable name="b"/></op:assign>
+    <op:add-assign><code:variable name="a"/><code:variable name="b"/></op:add-assign>
+    <op:subtract-assign><code:variable name="a"/><code:variable name="b"/></op:subtract-assign>
+    <op:multiply-assign><code:variable name="a"/><code:variable name="b"/></op:multiply-assign>
+    <op:divide-assign><code:variable name="a"/><code:variable name="b"/></op:divide-assign>
+  </code:group>
+  <code:group>
+    <op:add><op:add><code:variable name="a"/><code:variable name="b"/></op:add><code:variable name="c"/></op:add>
+    <op:add><code:variable name="a"/><op:add><code:variable name="b"/><code:variable name="c"/></op:add></op:add>
+    <op:negate><op:add><code:variable name="a"/><code:variable name="b"/></op:add></op:negate>
+    <op:negate><op:negate><code:variable name="a"/></op:negate></op:negate>
+    <op:add><op:negate><code:variable name="a"/></op:negate><code:variable name="b"/></op:add>
+    <op:subtract><code:variable name="a"/><op:negate><code:variable name="b"/></op:negate></op:subtract>
+    <op:subtract><code:variable name="a"/><op:subtract><code:variable name="b"/><code:variable name="c"/></op:subtract></op:subtract>
+    <op:subtract><op:subtract><code:variable name="a"/><code:variable name="b"/></op:subtract><code:variable name="c"/></op:subtract>
+    <op:multiply><op:add><code:variable name="a"/><code:variable name="b"/></op:add><code:variable name="c"/></op:multiply>
+    <op:add><op:multiply><code:variable name="a"/><code:variable name="b"/></op:multiply><code:variable name="c"/></op:add>
+    <op:not><op:and><code:variable name="a"/><code:variable name="b"/></op:and></op:not>
+    <op:and><op:not><code:variable name="a"/></op:not><code:variable name="b"/></op:and>
+    <op:not><op:in><code:variable name="a"/><code:variable name="b"/></op:in></op:not>
+    <op:eq><op:not><code:variable name="a"/></op:not><code:variable name="b"/></op:eq>
+    <op:or><op:and><code:variable name="a"/><code:variable name="b"/></op:and><code:variable name="c"/></op:or>
+    <op:and><op:or><code:variable name="a"/><code:variable name="b"/></op:or><code:variable name="c"/></op:and>
+    <op:subtract><code:variable name="a"/><type:length>1em + 2pt</type:length></op:subtract>
+    <op:negate><type:length>-1pt</type:length></op:negate>
+    <code:method name="abs"><op:negate><code:variable name="a"/></op:negate></code:method>
+    <code:method name="pt"><type:length>-1pt</type:length></code:method>
+    <op:eq><code:function><code:parameter name="x"/><code:variable name="x"/></code:function><code:variable name="a"/></op:eq>
+    <type:content><op:add><code:variable name="a"/><code:variable name="b"/></op:add> and <type:length>-1pt</type:length></type:content>
+  </code:group>
+</model:document>

@@ -1,5 +1,6 @@
-<t:document xmlns:t="http://com.elovirta.pdf/typst" xmlns:op="http://com.elovirta.pdf/typst/operator">
-  <t:group>
-    <t:variable name="it.dest"/>
-  </t:group>
-</t:document>
+<model:document xmlns:code="com.elovirta.typst.code"
+                xmlns:model="com.elovirta.typst.model">
+  <code:group>
+    <code:variable name="it.dest"/>
+  </code:group>
+</model:document>
